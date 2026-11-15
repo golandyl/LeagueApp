@@ -67,6 +67,8 @@ export function DashboardTabs({
   // requiring a full router.refresh(). Resets whenever the active tournament
   // changes (new day started or tournament finished).
   const [localTeamPlayers,  setLocalTeamPlayers]  = useState(teamPlayers)
+  // Same idea for teams, so a bib-colour change shows up everywhere at once.
+  const [localTeams,        setLocalTeams]        = useState(teams)
 
   // Sync RSC prop updates into state after router.refresh(). useState only
   // uses its initializer once, so compare against the last-seen props during
@@ -77,6 +79,7 @@ export function DashboardTabs({
     setActiveTournament(tournament)
     // New tournament day began or ended — reset team player assignments
     setLocalTeamPlayers(teamPlayers)
+    setLocalTeams(teams)
   }
   const [seenMatches, setSeenMatches] = useState(initialMatches)
   if (initialMatches !== seenMatches) {
@@ -159,12 +162,12 @@ export function DashboardTabs({
   )
 
   const hasLive  = liveMatches.some(m => m.status === 'live')
-  const hasTeams = activeTournament !== null && teams.length > 0
+  const hasTeams = activeTournament !== null && localTeams.length > 0
 
   const tabs: { id: TabId; label: string; count?: number; dot?: boolean }[] = [
     { id: 'matchday', label: t('tabMatchday'), dot: hasLive },
     { id: 'signup',   label: t('tabSignup'), dot: signupStatus !== 'closed' && !hasLive },
-    ...(hasTeams ? [{ id: 'teams' as const, label: t('tabTeams'), count: teams.length }] : []),
+    ...(hasTeams ? [{ id: 'teams' as const, label: t('tabTeams'), count: localTeams.length }] : []),
     ...(isManager ? [{ id: 'roster' as const, label: t('tabRoster'), count: players.length > 0 ? players.length : undefined }] : []),
     { id: 'stats',    label: t('tabStats') },
     { id: 'history',  label: t('tabHistory') },
@@ -231,11 +234,12 @@ export function DashboardTabs({
           <TeamsPanel
             key={activeTournament.id}
             tournament={activeTournament}
-            teams={teams}
+            teams={localTeams}
             players={players}
             matches={liveMatches}
             teamPlayers={localTeamPlayers}
             onTeamPlayersChange={setLocalTeamPlayers}
+            onTeamsChange={setLocalTeams}
             readOnly={!isManager}
           />
         </div>
@@ -253,7 +257,7 @@ export function DashboardTabs({
             players={players}
             tournament={activeTournament}
             matches={liveMatches}
-            teams={teams}
+            teams={localTeams}
             isManager={isManager}
             onMatchUpdate={handleMatchUpdate}
             onTournamentFinished={handleTournamentFinished}

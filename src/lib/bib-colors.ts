@@ -9,6 +9,7 @@ export const BIB_COLORS = [
   { hex: '#3F3F46', key: 'black',  emoji: '⚫' },
   { hex: '#F97316', key: 'orange', emoji: '🟠' },
   { hex: '#EC4899', key: 'pink',   emoji: '🩷' },
+  { hex: '#9CA3AF', key: 'gray',   emoji: '🩶' },
 ] as const
 
 export type BibColor = (typeof BIB_COLORS)[number]

@@ -127,7 +127,15 @@
     "swapHint": "مرر للأسفل لاختيار من تريد التبديل معه",
     "noSwapOptions": "لا يوجد لاعبون متاحون للتبديل.",
     "shareBibsNote": "ارتدِ لون فريقك!",
-    "shareFirstGame": "⚽ *المباراة الأولى:* {home} ضد {away}"
+    "shareFirstGame": "⚽ *المباراة الأولى:* {home} ضد {away}",
+    "teamColor": "لون الفريق",
+    "addPlayer": "+ إضافة لاعب",
+    "addPlayerTo": "إضافة لاعب إلى {team}",
+    "searchPlayers": "ابحث عن لاعبين…",
+    "noAvailablePlayers": "جميع اللاعبين في فرق بالفعل. لاعب جديد؟ أضفه أولاً في تبويب التشكيلة.",
+    "removeFromTeam": "إزالة من الفريق",
+    "removeConfirm": "إزالة {name} من {team}؟",
+    "orSwap": "أو بدّل مع لاعب من فريق آخر:"
   },
   "players": {
     "addPlayer": "+ إضافة لاعب",
@@ -461,7 +469,8 @@
     "white": "أبيض",
     "black": "أسود",
     "orange": "برتقالي",
-    "pink": "وردي"
+    "pink": "وردي",
+    "gray": "رمادي"
   },
   "automation": {
     "title": "تسجيل تلقائي",

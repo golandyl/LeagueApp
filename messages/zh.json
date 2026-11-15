@@ -127,7 +127,15 @@
     "swapHint": "向下滚动选择要交换的球员",
     "noSwapOptions": "没有可交换的球员。",
     "shareBibsNote": "请穿上你所在队伍的颜色！",
-    "shareFirstGame": "⚽ *首场比赛：*{home} 对 {away}"
+    "shareFirstGame": "⚽ *首场比赛：*{home} 对 {away}",
+    "teamColor": "球队颜色",
+    "addPlayer": "+ 添加球员",
+    "addPlayerTo": "添加球员到 {team}",
+    "searchPlayers": "搜索球员…",
+    "noAvailablePlayers": "所有球员都已在队中。新球员？请先在阵容标签中添加。",
+    "removeFromTeam": "移出球队",
+    "removeConfirm": "将 {name} 移出 {team}？",
+    "orSwap": "或与其他球队的球员交换："
   },
   "players": {
     "addPlayer": "+ 添加球员",
@@ -461,7 +469,8 @@
     "white": "白色",
     "black": "黑色",
     "orange": "橙色",
-    "pink": "粉色"
+    "pink": "粉色",
+    "gray": "灰色"
   },
   "automation": {
     "title": "自动报名",

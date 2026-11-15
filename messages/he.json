@@ -127,7 +127,15 @@
     "swapHint": "גלול למטה כדי לבחור עם מי להחליף",
     "noSwapOptions": "אין שחקנים זמינים להחלפה.",
     "shareBibsNote": "הגיעו עם הצבע של הקבוצה שלכם!",
-    "shareFirstGame": "⚽ *משחק ראשון:* {home} נגד {away}"
+    "shareFirstGame": "⚽ *משחק ראשון:* {home} נגד {away}",
+    "teamColor": "צבע קבוצה",
+    "addPlayer": "+ הוסף שחקן",
+    "addPlayerTo": "הוסף שחקן ל{team}",
+    "searchPlayers": "חיפוש שחקנים…",
+    "noAvailablePlayers": "כל השחקנים כבר בקבוצה. שחקן חדש? הוסף אותו קודם בלשונית ההרכב.",
+    "removeFromTeam": "הסר מהקבוצה",
+    "removeConfirm": "להסיר את {name} מ{team}?",
+    "orSwap": "או החלף עם שחקן מקבוצה אחרת:"
   },
   "players": {
     "addPlayer": "+ הוסף שחקן",
@@ -461,7 +469,8 @@
     "white": "לבן",
     "black": "שחור",
     "orange": "כתום",
-    "pink": "ורוד"
+    "pink": "ורוד",
+    "gray": "אפור"
   },
   "automation": {
     "title": "הרשמה אוטומטית",

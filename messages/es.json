@@ -127,7 +127,15 @@
     "swapHint": "Desplázate abajo para elegir con quién intercambiar",
     "noSwapOptions": "No hay jugadores disponibles para intercambiar.",
     "shareBibsNote": "¡Ven con el color de tu equipo!",
-    "shareFirstGame": "⚽ *Primer partido:* {home} vs {away}"
+    "shareFirstGame": "⚽ *Primer partido:* {home} vs {away}",
+    "teamColor": "Color del equipo",
+    "addPlayer": "+ Añadir jugador",
+    "addPlayerTo": "Añadir un jugador a {team}",
+    "searchPlayers": "Buscar jugadores…",
+    "noAvailablePlayers": "Todos los jugadores ya están en un equipo. ¿Jugador nuevo? Añádelo primero en la pestaña Plantilla.",
+    "removeFromTeam": "Quitar del equipo",
+    "removeConfirm": "¿Quitar a {name} de {team}?",
+    "orSwap": "O intercambia con un jugador de otro equipo:"
   },
   "players": {
     "addPlayer": "+ Añadir jugador",
@@ -461,7 +469,8 @@
     "white": "Blanco",
     "black": "Negro",
     "orange": "Naranja",
-    "pink": "Rosa"
+    "pink": "Rosa",
+    "gray": "Gris"
   },
   "automation": {
     "title": "Inscripción automática",

@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react'
 import { useTranslations } from 'next-intl'
-import { findBibColor } from '@/lib/bib-colors'
+import { BIB_COLORS, findBibColor } from '@/lib/bib-colors'
 import { createClient } from '@/lib/supabase/client'
 import type { Tables } from '@/types/database'
 
@@ -23,6 +23,7 @@ interface Props {
   teamPlayers:          TeamPlayerRow[]
   readOnly?:            boolean
   onTeamPlayersChange?: (updated: TeamPlayerRow[]) => void
+  onTeamsChange?:       (updated: Team[]) => void
 }
 
 // FWD at top (attacking end), GK at bottom (defending goal)
@@ -54,7 +55,7 @@ function groupByPos(roster: Player[]): Record<Position, Player[]> {
 
 // ── Root panel ─────────────────────────────────────────────────────────────────
 
-export function TeamsPanel({ tournament, teams, players, matches = [], teamPlayers: initialTp, readOnly = false, onTeamPlayersChange }: Props) {
+export function TeamsPanel({ tournament, teams: initialTeams, players, matches = [], teamPlayers: initialTp, readOnly = false, onTeamPlayersChange, onTeamsChange }: Props) {
   const t       = useTranslations('teams')
   const tColors = useTranslations('colors')
   const tCommon = useTranslations('common')
@@ -64,6 +65,8 @@ export function TeamsPanel({ tournament, teams, players, matches = [], teamPlaye
   const [swapSource,  setSwapSource]  = useState<{ playerId: string; fromTeamId: string } | null>(null)
   const [swapLoading, setSwapLoading] = useState(false)
   const [swapError,   setSwapError]   = useState<string | null>(null)
+  const [teams,       setTeams]       = useState<Team[]>(initialTeams)
+  const [addToTeamId, setAddToTeamId] = useState<string | null>(null)
 
   const playerById = useMemo(
     () => new Map(players.map(p => [p.id, p])),
@@ -91,6 +94,14 @@ export function TeamsPanel({ tournament, teams, players, matches = [], teamPlaye
       return tp && tp.team_id !== swapSource.fromTeamId
     })
   }, [swapSource, localTp, players])
+
+  // Players not on any team in this tournament — candidates for "Add player"
+  const availablePlayers = useMemo(() => {
+    const assigned = new Set(localTp.map(tp => tp.player_id))
+    return players
+      .filter(p => !assigned.has(p.id))
+      .sort((a, b) => a.full_name.localeCompare(b.full_name))
+  }, [localTp, players])
 
   function teamForPlayer(playerId: string): Team | undefined {
     const teamId = localTp.find(tp => tp.player_id === playerId)?.team_id
@@ -144,6 +155,78 @@ export function TeamsPanel({ tournament, teams, players, matches = [], teamPlaye
       setSwapError(e1?.message ?? e2?.message ?? tCommon('error'))
     } else {
       // Propagate the confirmed state to the parent so it persists across tab switches
+      onTeamPlayersChange?.(nextTp)
+    }
+  }
+
+  // ── Change bib colour ─────────────────────────────────────────────────────────
+
+  async function handleColorChange(teamId: string, color: string) {
+    const prevTeams = teams
+    const nextTeams = teams.map(tm => tm.id === teamId ? { ...tm, color } : tm)
+    setTeams(nextTeams)
+    setSwapError(null)
+
+    const { data, error } = await supabase
+      .from('teams')
+      .update({ color })
+      .eq('id', teamId)
+      .select('id')
+
+    if (error || (data?.length ?? 0) === 0) {
+      setTeams(prevTeams)
+      setSwapError(error?.message ?? tCommon('error'))
+    } else {
+      onTeamsChange?.(nextTeams)
+    }
+  }
+
+  // ── Add / remove a player mid-tournament ──────────────────────────────────────
+
+  async function handleAddPlayer(playerId: string) {
+    if (!addToTeamId) return
+    const teamId = addToTeamId
+    const prevTp = localTp
+    const nextTp = [...localTp, { player_id: playerId, team_id: teamId }]
+    setLocalTp(nextTp)
+    setAddToTeamId(null)
+    setSwapError(null)
+
+    const { error } = await supabase
+      .from('team_players')
+      .insert({ player_id: playerId, team_id: teamId, tournament_id: tournament.id })
+
+    if (error) {
+      setLocalTp(prevTp)
+      setSwapError(error.message)
+    } else {
+      onTeamPlayersChange?.(nextTp)
+    }
+  }
+
+  async function handleRemovePlayer(playerId: string) {
+    const player = playerById.get(playerId)
+    const team   = teamForPlayer(playerId)
+    if (!player || !team) return
+    if (!window.confirm(t('removeConfirm', { name: player.full_name, team: team.name }))) return
+
+    const prevTp = localTp
+    const nextTp = localTp.filter(tp => tp.player_id !== playerId)
+    setLocalTp(nextTp)
+    setSwapSource(null)
+    setSwapError(null)
+
+    const { data, error } = await supabase
+      .from('team_players')
+      .delete()
+      .eq('player_id', playerId)
+      .eq('tournament_id', tournament.id)
+      .select('id')
+
+    if (error || (data?.length ?? 0) === 0) {
+      setLocalTp(prevTp)
+      setSwapError(error?.message ?? tCommon('error'))
+    } else {
       onTeamPlayersChange?.(nextTp)
     }
   }
@@ -216,6 +299,8 @@ export function TeamsPanel({ tournament, teams, players, matches = [], teamPlaye
           roster={teamRosters.get(team.id) ?? []}
           selectedPlayerId={swapSource?.playerId ?? null}
           readOnly={readOnly}
+          onColorChange={(color) => handleColorChange(team.id, color)}
+          onAddPlayer={() => setAddToTeamId(team.id)}
           onPlayerTap={readOnly
             ? () => {}
             : (pid) => setSwapSource(prev =>
@@ -233,7 +318,18 @@ export function TeamsPanel({ tournament, teams, players, matches = [], teamPlaye
           teamForPlayer={teamForPlayer}
           loading={swapLoading}
           onSwap={handleSwap}
+          onRemove={() => handleRemovePlayer(swapSource.playerId)}
           onCancel={() => setSwapSource(null)}
+        />
+      )}
+
+      {/* Add-player bottom sheet — manager only */}
+      {!readOnly && addToTeamId && (
+        <AddPlayerSheet
+          team={teams.find(tm => tm.id === addToTeamId)!}
+          options={availablePlayers}
+          onAdd={handleAddPlayer}
+          onCancel={() => setAddToTeamId(null)}
         />
       )}
     </div>
@@ -243,15 +339,19 @@ export function TeamsPanel({ tournament, teams, players, matches = [], teamPlaye
 // ── Team card ──────────────────────────────────────────────────────────────────
 
 function TeamCard({
-  team, roster, selectedPlayerId, onPlayerTap, readOnly,
+  team, roster, selectedPlayerId, onPlayerTap, readOnly, onColorChange, onAddPlayer,
 }: {
   team:             Team
   roster:           Player[]
   selectedPlayerId: string | null
   onPlayerTap:      (playerId: string) => void
   readOnly?:        boolean
+  onColorChange?:   (color: string) => void
+  onAddPlayer?:     () => void
 }) {
-  const t      = useTranslations('teams')
+  const t       = useTranslations('teams')
+  const tColors = useTranslations('colors')
+  const currentBib = findBibColor(team.color)
   const byPos  = groupByPos(roster)
   const avg    = calcAvg(roster)
   const [viewMode, setViewMode] = useState<ViewMode>('pitch')
@@ -270,6 +370,20 @@ function TeamCard({
           />
         )}
         <span className="min-w-0 flex-1 truncate font-black text-white">{team.name}</span>
+        {/* Bib colour picker — manager only, works any time during the tournament */}
+        {!readOnly && onColorChange && (
+          <select
+            value={currentBib?.hex ?? ''}
+            onChange={e => onColorChange(e.target.value)}
+            aria-label={t('teamColor')}
+            className="shrink-0 rounded-lg bg-zinc-800 px-2 py-1.5 text-xs font-bold text-white outline-none focus:ring-2 focus:ring-emerald-500 [color-scheme:dark]"
+          >
+            {!currentBib && <option value="" disabled>—</option>}
+            {BIB_COLORS.map(c => (
+              <option key={c.hex} value={c.hex}>{c.emoji} {tColors(c.key)}</option>
+            ))}
+          </select>
+        )}
         {/* Avg rating badge — hidden for non-managers */}
         {!readOnly && (
           <div className="shrink-0 rounded-xl bg-emerald-950/30 px-3.5 py-2 text-center ring-1 ring-emerald-700/40">
@@ -357,6 +471,18 @@ function TeamCard({
         <p className="px-4 pb-3 text-center text-xs font-semibold text-amber-400">
           {t('swapHint')}
         </p>
+      )}
+
+      {/* Add player — for late arrivals / replacing an injured player */}
+      {!readOnly && onAddPlayer && (
+        <div className="px-3 pb-3">
+          <button
+            onClick={onAddPlayer}
+            className="w-full rounded-xl border border-dashed border-zinc-700 py-2.5 text-xs font-bold text-emerald-400 transition-colors hover:bg-zinc-800/60 active:bg-zinc-800"
+          >
+            {t('addPlayer')}
+          </button>
+        </div>
       )}
     </div>
   )
@@ -550,13 +676,14 @@ function PlayerPin({
 // ── Swap bottom sheet ──────────────────────────────────────────────────────────
 
 function SwapSheet({
-  sourcePlayer, options, teamForPlayer, loading, onSwap, onCancel,
+  sourcePlayer, options, teamForPlayer, loading, onSwap, onRemove, onCancel,
 }: {
   sourcePlayer:  Player
   options:       Player[]
   teamForPlayer: (playerId: string) => Team | undefined
   loading:       boolean
   onSwap:        (targetPlayerId: string) => void
+  onRemove:      () => void
   onCancel:      () => void
 }) {
   const t       = useTranslations('teams')
@@ -582,6 +709,16 @@ function SwapSheet({
             {t('swapWith')}{' '}
             <span className="font-black text-amber-400">{sourcePlayer.full_name}</span>
           </p>
+          <button
+            onClick={onRemove}
+            disabled={loading}
+            className="mt-3 w-full rounded-xl bg-red-900/40 py-3 text-sm font-bold text-red-300 transition-colors hover:bg-red-900/60 active:bg-red-900/70 disabled:opacity-50"
+          >
+            {t('removeFromTeam')}
+          </button>
+          {options.length > 0 && (
+            <p className="mt-4 text-xs text-zinc-400">{t('orSwap')}</p>
+          )}
         </div>
 
         <div className="space-y-2 px-5 pb-4">
@@ -622,6 +759,92 @@ function SwapSheet({
 
           {options.length === 0 && (
             <p className="py-4 text-center text-sm text-zinc-500">{t('noSwapOptions')}</p>
+          )}
+        </div>
+
+        <div className="border-t border-zinc-800/60 px-5 py-4">
+          <button
+            onClick={onCancel}
+            className="w-full rounded-xl py-3.5 text-sm font-semibold text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-200 active:bg-zinc-800"
+          >
+            {tCommon('cancel')}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ── Add-player bottom sheet ────────────────────────────────────────────────────
+
+function AddPlayerSheet({
+  team, options, onAdd, onCancel,
+}: {
+  team:     Team
+  options:  Player[]
+  onAdd:    (playerId: string) => void
+  onCancel: () => void
+}) {
+  const t       = useTranslations('teams')
+  const tCommon = useTranslations('common')
+  const [query, setQuery] = useState('')
+
+  const filtered = options.filter(p =>
+    p.full_name.toLowerCase().includes(query.trim().toLowerCase()),
+  )
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex flex-col justify-end bg-black/70 backdrop-blur-[2px]"
+      onClick={onCancel}
+    >
+      <div
+        className="max-h-[75vh] overflow-y-auto rounded-t-xl bg-zinc-900 shadow-2xl"
+        onClick={e => e.stopPropagation()}
+      >
+        <div className="mx-auto mt-3 h-1 w-10 rounded-full bg-zinc-700" />
+
+        <div className="px-5 pb-3 pt-4">
+          <p className="flex items-center gap-2 text-sm font-bold text-white">
+            {team.color && (
+              <span className="h-3 w-3 shrink-0 rounded-full ring-1 ring-white/20" style={{ backgroundColor: team.color }} />
+            )}
+            {t('addPlayerTo', { team: team.name })}
+          </p>
+          {options.length > 0 && (
+            <input
+              type="search"
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              placeholder={t('searchPlayers')}
+              className="mt-3 w-full rounded-xl bg-zinc-800 px-4 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          )}
+        </div>
+
+        <div className="space-y-2 px-5 pb-4">
+          {filtered.map(player => (
+            <button
+              key={player.id}
+              onClick={() => onAdd(player.id)}
+              className="flex w-full items-center gap-3 rounded-xl bg-zinc-800/60 px-4 py-3.5 text-start transition-all active:scale-[0.98] active:bg-zinc-700"
+            >
+              <span
+                className="shrink-0 rounded-md px-1.5 py-0.5 text-[9px] font-black uppercase"
+                style={{
+                  backgroundColor: `${PIN_COLOR[player.position as Position] ?? '#71717a'}22`,
+                  color: PIN_COLOR[player.position as Position] ?? '#a1a1aa',
+                }}
+              >
+                {player.position}
+              </span>
+              <span className="min-w-0 flex-1 truncate text-sm font-bold text-white">{player.full_name}</span>
+              <span className="shrink-0 text-lg font-black text-emerald-400">+</span>
+            </button>
+          ))}
+
+          {options.length === 0 && (
+            <p className="py-4 text-center text-sm text-zinc-500">{t('noAvailablePlayers')}</p>
           )}
         </div>
 
