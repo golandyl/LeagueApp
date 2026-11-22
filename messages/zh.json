@@ -276,7 +276,9 @@
     "accessCodeTitle": "输入访问码以主持本场比赛",
     "accessCodeHint": "请向联赛管理员索取赛事访问码。没有访问码也可以观看比分。",
     "accessCodeUnlock": "解锁",
-    "accessCodeInvalid": "访问码错误或已失效。"
+    "accessCodeInvalid": "访问码错误或已失效。",
+    "saveFailed": "保存失败——请检查网络后重试。",
+    "finishNow": "立即结束比赛"
   },
   "editMatch": {
     "title": "编辑比赛结果",

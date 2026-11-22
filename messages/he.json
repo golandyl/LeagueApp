@@ -276,7 +276,9 @@
     "accessCodeTitle": "הזינו קוד גישה כדי לנהל את המשחק",
     "accessCodeHint": "בקשו את קוד הטורניר ממנהל הליגה. אפשר לצפות בתוצאה גם בלעדיו.",
     "accessCodeUnlock": "פתיחה",
-    "accessCodeInvalid": "קוד גישה שגוי או שפג תוקפו."
+    "accessCodeInvalid": "קוד גישה שגוי או שפג תוקפו.",
+    "saveFailed": "השמירה נכשלה — בדקו את החיבור ונסו שוב.",
+    "finishNow": "סיים משחק עכשיו"
   },
   "editMatch": {
     "title": "עריכת תוצאת משחק",

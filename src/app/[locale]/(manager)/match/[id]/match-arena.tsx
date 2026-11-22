@@ -58,7 +58,18 @@ export function MatchArena({
     match.status === 'paused'    ? 'paused' :
     match.status === 'live'      ? 'live'   : 'pre'
   )
-  const [phase,    setPhase]   = useState<Phase>('regulation')
+  // Phase is remembered per match on this device so a page refresh during
+  // extra time doesn't drop back to regulation.
+  const [phase, setPhaseState] = useState<Phase>('regulation')
+  function setPhase(p: Phase) {
+    setPhaseState(p)
+    writePhase(match.id, p)
+  }
+  useEffect(() => {
+    // Read after mount (not during render) so server and client HTML match.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPhaseState(readPhase(match.id))
+  }, [match.id])
   const [playedAt, setPlayedAt] = useState<string | null>(match.played_at)
   const [pausedAt, setPausedAt] = useState<string | null>(match.paused_at ?? null)
 
@@ -77,6 +88,9 @@ export function MatchArena({
   const [nextMatchId,      setNextMatchId]      = useState<string | null>(null)
   const [nextMatchLoading, setNextMatchLoading] = useState(false)
   const [overrideOpen,     setOverrideOpen]     = useState(false)
+  // Minute is captured when "Goal" is tapped, so a goal recorded a few
+  // seconds late still gets the minute it was actually scored in.
+  const [goalMinute,       setGoalMinute]       = useState(1)
 
   // ── Access code — non-managers need the tournament code to run the match ─────
   const [hasCode, setHasCode] = useState(false)
@@ -125,23 +139,12 @@ export function MatchArena({
   // ── Derived values ────────────────────────────────────────────────────────────
   const regSeconds   = league.match_length_minutes * 60
   const extraSeconds = league.overtime_enabled ? league.overtime_length_minutes * 60 : 0
-
-  const isStoppageTime =
-    matchStatus === 'live' && phase !== 'penalties' && secondsElapsed >= regSeconds
+  const level        = homeScore === awayScore
+  const regTimeUp    = secondsElapsed >= regSeconds
+  const otTimeUp     = secondsElapsed >= regSeconds + extraSeconds
 
   const winScoreReached =
     league.win_score !== null && (homeScore >= league.win_score || awayScore >= league.win_score)
-
-  const goldenGoalScored =
-    phase === 'overtime' && league.overtime_type === 'GOLDEN_GOAL' && homeScore !== awayScore
-
-  const autoTimerStopped =
-    matchStatus === 'live' && (
-      winScoreReached ||
-      goldenGoalScored ||
-      (secondsElapsed >= regSeconds && homeScore !== awayScore) ||
-      secondsElapsed >= regSeconds + extraSeconds
-    )
 
   // ── Goals derived from raw DB events ─────────────────────────────────────────
   const goals = useMemo<RecordedGoal[]>(() => {
@@ -162,6 +165,43 @@ export function MatchArena({
         isOwnGoal:     e.description === 'own_goal',
       }))
   }, [rawEvents])
+
+  // Score at the end of regulation, from the goal log. Used to tell whether
+  // the game went to extra time even if nobody pressed the whistle.
+  const levelAtRegEnd = useMemo(() => {
+    let h = 0, a = 0
+    for (const g of goals) {
+      if (g.minute > league.match_length_minutes) continue
+      if (g.scoringTeamId === homeTeam.id) h++
+      else a++
+    }
+    return h === a
+  }, [goals, league.match_length_minutes, homeTeam.id])
+
+  // In extra time: the manager chose it, or regulation ended level with
+  // extra time enabled (people often just play on without the whistle).
+  const inOT =
+    phase === 'overtime' ||
+    (league.overtime_enabled && regTimeUp && levelAtRegEnd && !winScoreReached)
+
+  const goldenGoalScored =
+    inOT && league.overtime_type === 'GOLDEN_GOAL' && !level
+
+  // A winner is decided — show the big "End Match" button.
+  const readyToEnd =
+    matchStatus !== 'ended' && (
+      winScoreReached ||
+      goldenGoalScored ||
+      (!inOT && regTimeUp && !level) ||
+      (inOT && otTimeUp && !level)
+    )
+
+  // Extra time is over and still level — straight to the decisive penalty.
+  const penaltyPrompt =
+    matchStatus !== 'ended' && !readyToEnd && inOT && otTimeUp && level && league.penalties_enabled
+
+  const isStoppageTime =
+    matchStatus === 'live' && phase !== 'penalties' && (inOT ? otTimeUp : regTimeUp)
 
   // ── On-mount DB fetch ─────────────────────────────────────────────────────────
   useEffect(() => {
@@ -290,21 +330,58 @@ export function MatchArena({
 
   // ── Handlers ──────────────────────────────────────────────────────────────────
 
+  // Re-read the match from the DB — used when what this screen thinks is
+  // happening turns out to be out of date (e.g. another phone kicked off).
+  async function resyncMatch() {
+    const { data: row } = await supabase
+      .from('matches')
+      .select('home_score, away_score, status, played_at, paused_at, victory_condition')
+      .eq('id', match.id)
+      .single()
+    if (!row) return
+    setHomeScore(row.home_score ?? 0)
+    setAwayScore(row.away_score ?? 0)
+    setPlayedAt(row.played_at)
+    setPausedAt(row.paused_at)
+    if (row.status === 'completed') { setMatchStatus('ended'); setFinalVC(row.victory_condition) }
+    else if (row.status === 'live')   setMatchStatus('live')
+    else if (row.status === 'paused') setMatchStatus('paused')
+  }
+
+  function writeErrorMessage(err: { message?: string } | null): string {
+    const msg = err?.message ?? ''
+    if (msg.includes('TOURNAMENT_LOCKED'))  return tErr('resultLocked')
+    if (msg.includes('row-level security') || msg.includes('ACCESS_DENIED')) return t('accessCodeInvalid')
+    return t('saveFailed')
+  }
+
   async function handleKickOff() {
+    setSaveError(null)
     const now = new Date().toISOString()
-    await supabase
+    // Only kick off a match that hasn't started — a phone with a stale page
+    // must never restart the clock of a game that's already running.
+    const { data, error } = await supabase
       .from('matches')
       .update({ status: 'live', played_at: now })
       .eq('id', match.id)
+      .eq('status', 'scheduled')
+      .select('id')
+    if (error) { setSaveError(writeErrorMessage(error)); return }
+    if ((data?.length ?? 0) === 0) { await resyncMatch(); return }
     setMatchStatus('live')
     setPlayedAt(now)
   }
 
   function currentMinute(): number {
-    if (phase === 'overtime' && secondsElapsed > regSeconds) {
+    if (secondsElapsed > regSeconds) {
       return league.match_length_minutes + Math.max(1, Math.ceil((secondsElapsed - regSeconds) / 60))
     }
     return Math.max(1, Math.ceil(secondsElapsed / 60))
+  }
+
+  function openGoalModal() {
+    setGoalMinute(currentMinute())
+    setShowGoalModal(true)
   }
 
   async function handleGoalConfirm(sel: GoalSelection) {
@@ -314,7 +391,7 @@ export function MatchArena({
     const isHome   = sel.scoringTeamId === homeTeam.id
     const nextHome = isHome ? homeScore + 1 : homeScore
     const nextAway = isHome ? awayScore     : awayScore + 1
-    const minute   = currentMinute()
+    const minute   = goalMinute
 
     const events: TablesInsert<'match_events'>[] = [{
       match_id:    match.id,
@@ -355,18 +432,23 @@ export function MatchArena({
   // Pause: snapshot current time as paused_at
   // Resume: shift played_at forward by the pause duration, clearing the gap
   async function handleTogglePause() {
+    setSaveError(null)
     if (matchStatus === 'live') {
       const now = new Date().toISOString()
-      await supabase.from('matches').update({ status: 'paused', paused_at: now }).eq('id', match.id)
+      const { data, error } = await supabase
+        .from('matches').update({ status: 'paused', paused_at: now }).eq('id', match.id).select('id')
+      if (error || (data?.length ?? 0) === 0) { setSaveError(writeErrorMessage(error)); await resyncMatch(); return }
       setMatchStatus('paused')
       setPausedAt(now)
     } else if (matchStatus === 'paused' && pausedAt && playedAt) {
       const pauseDurationMs = Date.now() - new Date(pausedAt).getTime()
       const newPlayedAt     = new Date(new Date(playedAt).getTime() + pauseDurationMs).toISOString()
-      await supabase
+      const { data, error } = await supabase
         .from('matches')
         .update({ status: 'live', played_at: newPlayedAt, paused_at: null })
         .eq('id', match.id)
+        .select('id')
+      if (error || (data?.length ?? 0) === 0) { setSaveError(writeErrorMessage(error)); await resyncMatch(); return }
       setMatchStatus('live')
       setPlayedAt(newPlayedAt)
       setPausedAt(null)
@@ -374,12 +456,14 @@ export function MatchArena({
   }
 
   function handleWhistle() {
-    setEndReason({ kind: 'time_up', phase: phase as 'regulation' | 'overtime' })
+    // At full time the regulation options (extra time / draw / who stays)
+    // still apply; the extra-time options only once extra time is played out.
+    const otOver = phase === 'overtime' || (inOT && otTimeUp)
+    setEndReason({ kind: 'time_up', phase: otOver ? 'overtime' : 'regulation' })
   }
 
   async function handleEndMatch() {
-    const isOT = extraSeconds > 0 && secondsElapsed > regSeconds
-    await handleEndDecision(isOT ? 'end_ot' : 'end_regular')
+    await handleEndDecision(inOT ? 'end_ot' : 'end_regular')
   }
 
   function handlePenaltyWinner(side: 'home' | 'away') {
@@ -429,10 +513,16 @@ export function MatchArena({
       if (wcWinnerId && match.tournament_id) {
         setNextMatchLoading(true)
         try {
-          const { data: nextId } = await supabase.rpc('advance_wc_tournament', {
+          const { data: nextId, error: rpcErr } = await supabase.rpc('advance_wc_tournament', {
             p_match_id:  match.id,
             p_winner_id: wcWinnerId,
           })
+          if (rpcErr || !nextId) {
+            // Don't close the match without its follow-up game, or the
+            // tournament gets stuck. Leave it open so they can try again.
+            setSaveError(writeErrorMessage(rpcErr))
+            return
+          }
           setNextMatchId(nextId)
         } finally {
           setNextMatchLoading(false)
@@ -447,15 +537,11 @@ export function MatchArena({
       }).eq('id', match.id)
 
       if (saveErr) {
-        const msg = (saveErr as { message?: string }).message ?? ''
-        setSaveError(
-          msg.includes('TOURNAMENT_LOCKED')
-            ? tErr('resultLocked')
-            : tErr('resultFailed'),
-        )
+        setSaveError(writeErrorMessage(saveErr))
         return
       }
 
+      setEndReason(null)
       setFinalVC(vc)
       setMatchStatus('ended')
     } finally {
@@ -547,11 +633,11 @@ export function MatchArena({
 
       <LiveTimer
         seconds={secondsElapsed}
-        phase={phase === 'penalties' ? 'overtime' : phase}
+        phase={phase === 'penalties' || inOT ? 'overtime' : 'regulation'}
         running={timerRunning}
         isStoppageTime={isStoppageTime}
-        onToggle={canControl && !autoTimerStopped ? () => { void handleTogglePause() } : undefined}
-        onWhistle={!canControl || autoTimerStopped || !timerRunning ? undefined : handleWhistle}
+        onToggle={canControl && !readyToEnd && !penaltyPrompt ? () => { void handleTogglePause() } : undefined}
+        onWhistle={!canControl || readyToEnd || penaltyPrompt || !timerRunning ? undefined : handleWhistle}
       />
 
       {saveError && (
@@ -562,49 +648,70 @@ export function MatchArena({
 
       {!canControl ? (
         <AccessCodeGate onSubmit={handleAccessCode} />
-      ) : autoTimerStopped ? (
-        homeScore !== awayScore ? (
-          <button
-            onClick={() => { void handleEndMatch() }}
-            disabled={saving}
-            className="w-full rounded-xl bg-rose-600 py-7 text-2xl font-black uppercase tracking-tight text-white transition-all active:scale-[0.97] active:bg-rose-700 disabled:opacity-50"
-          >
-            {saving ? '…' : t('endMatch')}
-          </button>
-        ) : (
-          <div className="rounded-xl bg-zinc-900 p-4">
-            <p className="mb-1 text-center text-base font-black uppercase tracking-tight text-amber-400">
-              {t('penaltyDecisive')}
-            </p>
-            <p className="mb-4 text-center text-xs text-zinc-400">{t('penaltyWhichTeam')}</p>
-            <div className="flex gap-3">
-              <button
-                onClick={() => handlePenaltyWinner('home')}
-                disabled={saving}
-                className="flex-1 rounded-xl bg-zinc-800 py-5 text-sm font-black text-white transition-all hover:bg-zinc-700 active:scale-[0.97] disabled:opacity-50"
-                style={homeTeam.color ? { borderInlineStart: `4px solid ${homeTeam.color}` } : undefined}
-              >
-                {homeTeam.name}
-              </button>
-              <button
-                onClick={() => handlePenaltyWinner('away')}
-                disabled={saving}
-                className="flex-1 rounded-xl bg-zinc-800 py-5 text-sm font-black text-white transition-all hover:bg-zinc-700 active:scale-[0.97] disabled:opacity-50"
-                style={awayTeam.color ? { borderInlineStart: `4px solid ${awayTeam.color}` } : undefined}
-              >
-                {awayTeam.name}
-              </button>
-            </div>
-          </div>
-        )
       ) : (
-        <button
-          onClick={() => setShowGoalModal(true)}
-          disabled={!timerRunning}
-          className="w-full rounded-xl bg-emerald-600 py-7 text-2xl font-black uppercase tracking-tight text-white transition-all active:scale-[0.97] active:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed"
-        >
-          ⚽  {t('goalScored')}
-        </button>
+        <>
+          {readyToEnd && (
+            <button
+              onClick={() => { void handleEndMatch() }}
+              disabled={saving}
+              className="w-full rounded-xl bg-rose-600 py-7 text-2xl font-black uppercase tracking-tight text-white transition-all active:scale-[0.97] active:bg-rose-700 disabled:opacity-50"
+            >
+              {saving ? '…' : t('endMatch')}
+            </button>
+          )}
+
+          {penaltyPrompt && (
+            <div className="rounded-xl bg-zinc-900 p-4">
+              <p className="mb-1 text-center text-base font-black uppercase tracking-tight text-amber-400">
+                {t('penaltyDecisive')}
+              </p>
+              <p className="mb-4 text-center text-xs text-zinc-400">{t('penaltyWhichTeam')}</p>
+              <div className="flex gap-3">
+                <button
+                  onClick={() => handlePenaltyWinner('home')}
+                  disabled={saving}
+                  className="flex-1 rounded-xl bg-zinc-800 py-5 text-sm font-black text-white transition-all hover:bg-zinc-700 active:scale-[0.97] disabled:opacity-50"
+                  style={homeTeam.color ? { borderInlineStart: `4px solid ${homeTeam.color}` } : undefined}
+                >
+                  {homeTeam.name}
+                </button>
+                <button
+                  onClick={() => handlePenaltyWinner('away')}
+                  disabled={saving}
+                  className="flex-1 rounded-xl bg-zinc-800 py-5 text-sm font-black text-white transition-all hover:bg-zinc-700 active:scale-[0.97] disabled:opacity-50"
+                  style={awayTeam.color ? { borderInlineStart: `4px solid ${awayTeam.color}` } : undefined}
+                >
+                  {awayTeam.name}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Goal — always available while the game is on, even when paused
+              or after time is up, so a late-recorded goal is never lost. */}
+          <button
+            onClick={openGoalModal}
+            disabled={saving}
+            className={
+              readyToEnd || penaltyPrompt
+                ? 'w-full rounded-xl bg-emerald-900/60 py-4 text-lg font-black uppercase tracking-tight text-emerald-200 ring-1 ring-emerald-700/50 transition-all active:scale-[0.97] disabled:opacity-40'
+                : 'w-full rounded-xl bg-emerald-600 py-7 text-2xl font-black uppercase tracking-tight text-white transition-all active:scale-[0.97] active:bg-emerald-700 disabled:opacity-40'
+            }
+          >
+            ⚽  {t('goalScored')}
+          </button>
+
+          {/* Finish now — for when the clock is wrong or the game ended early */}
+          {!readyToEnd && !penaltyPrompt && (
+            <button
+              onClick={handleWhistle}
+              disabled={saving}
+              className="self-center px-4 py-2 text-sm font-bold text-zinc-400 underline underline-offset-4 hover:text-white disabled:opacity-40"
+            >
+              {t('finishNow')}
+            </button>
+          )}
+        </>
       )}
 
       {goals.length > 0 && (
@@ -617,7 +724,7 @@ export function MatchArena({
         />
       )}
 
-      {showGoalModal && canControl && timerRunning && !autoTimerStopped && (
+      {showGoalModal && canControl && (
         <GoalModal
           homeTeam={homeTeam}
           awayTeam={awayTeam}
@@ -868,4 +975,21 @@ function Row({ label, value }: { label: string; value: string }) {
       <span className="font-semibold text-white">{value}</span>
     </div>
   )
+}
+
+// ── Phase persistence (per device, per match) ─────────────────────────────────
+
+function phaseKey(matchId: string) { return `fl_phase_${matchId}` }
+
+function readPhase(matchId: string): Phase {
+  try {
+    const v = localStorage.getItem(phaseKey(matchId))
+    return v === 'overtime' || v === 'penalties' ? v : 'regulation'
+  } catch {
+    return 'regulation'
+  }
+}
+
+function writePhase(matchId: string, p: Phase) {
+  try { localStorage.setItem(phaseKey(matchId), p) } catch { /* storage blocked */ }
 }

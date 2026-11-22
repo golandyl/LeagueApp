@@ -276,7 +276,9 @@
     "accessCodeTitle": "Introduce el código de acceso para dirigir este partido",
     "accessCodeHint": "Pide el código del torneo al administrador de la liga. Puedes ver el marcador sin él.",
     "accessCodeUnlock": "Desbloquear",
-    "accessCodeInvalid": "Código de acceso incorrecto o caducado."
+    "accessCodeInvalid": "Código de acceso incorrecto o caducado.",
+    "saveFailed": "No se pudo guardar — revisa tu conexión e inténtalo de nuevo.",
+    "finishNow": "Terminar el partido ahora"
   },
   "editMatch": {
     "title": "Editar resultado del partido",

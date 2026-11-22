@@ -276,7 +276,9 @@
     "accessCodeTitle": "Enter access code to run this game",
     "accessCodeHint": "Ask the league manager for the tournament code. You can watch the score without it.",
     "accessCodeUnlock": "Unlock",
-    "accessCodeInvalid": "Wrong or expired access code."
+    "accessCodeInvalid": "Wrong or expired access code.",
+    "saveFailed": "Couldn't save — check your connection and try again.",
+    "finishNow": "Finish game now"
   },
   "editMatch": {
     "title": "Edit Match Result",
