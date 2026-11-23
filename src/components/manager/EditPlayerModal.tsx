@@ -1,10 +1,20 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useTranslations } from 'next-intl'
+import { useTranslations, useLocale } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import type { Tables } from '@/types/database'
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge'
+import { PlayerAvatar } from '@/components/ui/PlayerAvatar'
+import { uploadPlayerPhoto, removePlayerPhoto } from '@/lib/player-photos'
+import { openWhatsApp, ratingPageUrl, toWhatsAppNumber } from '@/lib/whatsapp'
+
+export interface CommunityRating {
+  rater_count:        number
+  avg_rating:         number | null
+  community_position: Tables<'players'>['position'] | null
+  in_use:             boolean
+}
 
 type Player = Tables<'players'>
 
@@ -14,15 +24,18 @@ type Position = typeof POSITIONS[number]
 type Stamina  = typeof STAMINAS[number]
 
 interface Props {
-  player:   Player
-  onSave:   (updated: Player) => void
-  onDelete: (id: string) => void
-  onClose:  () => void
+  player:         Player
+  community?:     CommunityRating
+  onSave:         (updated: Player) => void
+  onDelete:       (id: string) => void
+  onClose:        () => void
+  onPhotoChange?: (playerId: string, photoUrl: string | null) => void
 }
 
-export function EditPlayerModal({ player, onSave, onDelete, onClose }: Props) {
+export function EditPlayerModal({ player, community, onSave, onDelete, onClose, onPhotoChange }: Props) {
   const t       = useTranslations('players')
   const tCommon = useTranslations('common')
+  const locale  = useLocale()
 
   const [name,     setName]     = useState(player.full_name)
   const [rating,   setRating]   = useState(player.rating)
@@ -34,6 +47,10 @@ export function EditPlayerModal({ player, onSave, onDelete, onClose }: Props) {
     setPosition(next)
     if (next === 'GK') { setRating(5); setStamina('Med') }
   }
+  const [phone,        setPhone]        = useState(player.phone ?? '')
+  const [photoUrl,     setPhotoUrl]     = useState<string | null>(player.photo_url ?? null)
+  const [photoBusy,    setPhotoBusy]    = useState(false)
+  const [codeBusy,     setCodeBusy]     = useState(false)
   const [isVip,        setIsVip]        = useState(player.is_vip ?? false)
   const [isVerified,   setIsVerified]   = useState(player.is_verified ?? false)
   const [saving,       setSaving]       = useState(false)
@@ -52,10 +69,11 @@ export function EditPlayerModal({ player, onSave, onDelete, onClose }: Props) {
     setError(null)
     setSaving(true)
 
+    const cleanPhone = phone.trim() || null
     const supabase = createClient()
     const { error: updateError } = await supabase
       .from('players')
-      .update({ full_name: name.trim(), rating, position, stamina, is_vip: isVip, is_verified: isVerified })
+      .update({ full_name: name.trim(), rating, position, stamina, is_vip: isVip, is_verified: isVerified, phone: cleanPhone })
       .eq('id', player.id)
 
     setSaving(false)
@@ -64,7 +82,58 @@ export function EditPlayerModal({ player, onSave, onDelete, onClose }: Props) {
       return
     }
 
-    onSave({ ...player, full_name: name.trim(), rating, position, stamina, is_vip: isVip, is_verified: isVerified })
+    onSave({ ...player, full_name: name.trim(), rating, position, stamina, is_vip: isVip, is_verified: isVerified, phone: cleanPhone, photo_url: photoUrl })
+  }
+
+  // ── Photo — saved straight away, independent of the form's Save button ──────
+  async function handlePhotoPick(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setError(null)
+    setPhotoBusy(true)
+    const supabase = createClient()
+    try {
+      const url = await uploadPlayerPhoto(supabase, player.league_id, player.id, file)
+      const { error: upErr } = await supabase.from('players').update({ photo_url: url }).eq('id', player.id)
+      if (upErr) throw upErr
+      await removePlayerPhoto(supabase, photoUrl)
+      setPhotoUrl(url)
+      onPhotoChange?.(player.id, url)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t('photoFailed'))
+    } finally {
+      setPhotoBusy(false)
+    }
+  }
+
+  async function handlePhotoRemove() {
+    setError(null)
+    setPhotoBusy(true)
+    const supabase = createClient()
+    const { error: upErr } = await supabase.from('players').update({ photo_url: null }).eq('id', player.id)
+    if (upErr) { setError(upErr.message); setPhotoBusy(false); return }
+    await removePlayerPhoto(supabase, photoUrl)
+    setPhotoUrl(null)
+    onPhotoChange?.(player.id, null)
+    setPhotoBusy(false)
+  }
+
+  // ── Personal code — sent over WhatsApp so only the real player gets it ──────
+  async function handleSendCode(regenerate: boolean) {
+    if (regenerate && !window.confirm(t('newCodeConfirm', { name: player.full_name }))) return
+    setError(null)
+    setCodeBusy(true)
+    const supabase = createClient()
+    const { data: code, error: rpcErr } = regenerate
+      ? await supabase.rpc('regenerate_player_code', { p_player_id: player.id })
+      : await supabase.rpc('get_player_code', { p_player_id: player.id })
+    setCodeBusy(false)
+    if (rpcErr || !code) { setError(rpcErr?.message ?? tCommon('error')); return }
+    openWhatsApp(
+      t('codeMessage', { name: player.full_name.split(' ')[0], code, url: ratingPageUrl(locale, player.league_id) }),
+      phone,
+    )
   }
 
   async function handleDelete() {
@@ -95,7 +164,7 @@ export function EditPlayerModal({ player, onSave, onDelete, onClose }: Props) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-sm rounded-3xl bg-slate-800 shadow-2xl"
+        className="max-h-[92dvh] w-full max-w-sm overflow-y-auto rounded-3xl bg-slate-800 shadow-2xl"
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
@@ -126,6 +195,83 @@ export function EditPlayerModal({ player, onSave, onDelete, onClose }: Props) {
             autoFocus
             className="w-full rounded-xl bg-slate-700 px-4 py-3 text-sm text-white placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-sky-500"
           />
+
+          {/* Photo */}
+          <div className="flex items-center gap-4 rounded-xl bg-slate-700/60 px-4 py-3">
+            <PlayerAvatar name={name || player.full_name} photoUrl={photoUrl} size={56} />
+            <div className="flex min-w-0 flex-1 flex-wrap gap-2">
+              <label className={`cursor-pointer rounded-lg bg-slate-600 px-3 py-2 text-xs font-bold text-white transition-all hover:bg-slate-500 active:scale-95 ${photoBusy ? 'pointer-events-none opacity-50' : ''}`}>
+                {photoBusy ? t('uploading') : photoUrl ? t('changePhoto') : t('uploadPhoto')}
+                <input type="file" accept="image/*" className="hidden" onChange={e => { void handlePhotoPick(e) }} />
+              </label>
+              {photoUrl && (
+                <button
+                  type="button"
+                  onClick={() => { void handlePhotoRemove() }}
+                  disabled={photoBusy}
+                  className="rounded-lg px-3 py-2 text-xs font-bold text-slate-400 hover:text-red-300 disabled:opacity-50"
+                >
+                  {t('removePhoto')}
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Phone — manager-only, used for WhatsApp */}
+          <div>
+            <p className="mb-1 text-xs font-bold uppercase tracking-wide text-slate-400">{t('phone')}</p>
+            <input
+              type="tel"
+              inputMode="tel"
+              value={phone}
+              onChange={e => setPhone(e.target.value)}
+              placeholder="050-1234567"
+              maxLength={30}
+              dir="ltr"
+              className="w-full rounded-xl bg-slate-700 px-4 py-3 text-sm text-white placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-sky-500"
+            />
+          </div>
+
+          {/* Personal code */}
+          <div className="space-y-2 rounded-xl bg-slate-700/60 px-4 py-3">
+            <p className="text-xs font-bold uppercase tracking-wide text-slate-400">{t('personalCode')}</p>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => { void handleSendCode(false) }}
+                disabled={codeBusy}
+                className="flex-1 rounded-lg bg-[#25D366] px-3 py-2.5 text-xs font-black text-white transition-all active:scale-95 disabled:opacity-50"
+              >
+                {codeBusy ? '…' : t('sendCode')}
+              </button>
+              <button
+                type="button"
+                onClick={() => { void handleSendCode(true) }}
+                disabled={codeBusy}
+                className="rounded-lg bg-slate-600 px-3 py-2.5 text-xs font-bold text-white transition-all hover:bg-slate-500 active:scale-95 disabled:opacity-50"
+              >
+                {t('newCode')}
+              </button>
+            </div>
+            {!toWhatsAppNumber(phone) && (
+              <p className="text-[11px] text-slate-400">{t('noPhoneHint')}</p>
+            )}
+          </div>
+
+          {/* Players' (team) rating, for comparison */}
+          {community && position !== 'GK' && (
+            <p className="rounded-xl bg-slate-700/40 px-4 py-2.5 text-xs text-slate-300">
+              👥 {t('teamRating')}:{' '}
+              {community.rater_count > 0
+                ? <>
+                    <span className="font-black text-white">{community.avg_rating}</span>
+                    {' · '}{t('raterCount', { n: community.rater_count })}
+                    {community.community_position ? ` · ${community.community_position}` : ''}
+                    {community.in_use && <span className="ms-1 font-bold text-emerald-400">✓ {t('inUse')}</span>}
+                  </>
+                : t('notRatedYet')}
+            </p>
+          )}
 
           <div className="grid grid-cols-3 gap-2">
             <div>

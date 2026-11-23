@@ -184,7 +184,7 @@ export function useDraftArena(
 
       // rating/stamina aren't readable back (manager-only columns) — re-add
       // the values we just inserted.
-      const ghost = ghostRow ? { ...ghostRow, rating: 5, stamina: 'Med' as const } : null
+      const ghost = ghostRow ? { ...ghostRow, rating: 5, stamina: 'Med' as const, phone: null } : null
 
       if (ghost) {
         // Persist the team assignment

@@ -1,10 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
 import { useRouter } from '@/i18n/navigation'
-import { EditPlayerModal } from './EditPlayerModal'
+import { EditPlayerModal, type CommunityRating } from './EditPlayerModal'
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge'
+import { PlayerAvatar } from '@/components/ui/PlayerAvatar'
 import { createClient } from '@/lib/supabase/client'
 import type { Tables } from '@/types/database'
 
@@ -13,16 +14,39 @@ type Player = Tables<'players'>
 const POSITION_ORDER: Record<string, number> = { GK: 0, DEF: 1, MID: 2, FWD: 3 }
 
 interface Props {
+  leagueId?:  string
   players:    Player[]
   isManager?: boolean
+  // Bumped by the parent when the rating source changes, to refetch.
+  ratingsVersion?: number
 }
 
-export function PlayerList({ players: initialPlayers, isManager = false }: Props) {
+export function PlayerList({ leagueId, players: initialPlayers, isManager = false, ratingsVersion = 0 }: Props) {
   const t      = useTranslations('players')
   const router = useRouter()
 
   const [players, setPlayers] = useState<Player[]>(initialPlayers)
   const [editing, setEditing] = useState<Player | null>(null)
+
+  // Players' (team) ratings — manager only
+  const [community, setCommunity] = useState<Map<string, CommunityRating>>(() => new Map())
+  useEffect(() => {
+    if (!isManager || !leagueId) return
+    void (async () => {
+      const { data } = await createClient().rpc('get_community_ratings', { p_league_id: leagueId })
+      if (!data) return
+      setCommunity(new Map(data.map(r => [r.player_id, {
+        rater_count:        r.rater_count,
+        avg_rating:         r.avg_rating,
+        community_position: r.community_position,
+        in_use:             r.uses_community,
+      }])))
+    })()
+  }, [isManager, leagueId, ratingsVersion])
+
+  function handlePhotoChange(playerId: string, photoUrl: string | null) {
+    setPlayers(prev => prev.map(p => (p.id === playerId ? { ...p, photo_url: photoUrl } : p)))
+  }
 
   // Take fresh server data after router.refresh()
   const [seenInitial, setSeenInitial] = useState(initialPlayers)
@@ -79,6 +103,8 @@ export function PlayerList({ players: initialPlayers, isManager = false }: Props
               </span>
             )}
 
+            <PlayerAvatar name={p.full_name} photoUrl={p.photo_url} size={32} />
+
             <div className="min-w-0 flex-1 flex items-center gap-1.5">
               <p className="truncate text-sm font-bold text-white">{p.full_name}</p>
               {isManager ? (
@@ -92,6 +118,16 @@ export function PlayerList({ players: initialPlayers, isManager = false }: Props
                 </button>
               ) : p.is_verified && (
                 <VerifiedBadge />
+              )}
+              {isManager && (community.get(p.id)?.rater_count ?? 0) > 0 && (
+                <span
+                  className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-black tabular-nums ${
+                    community.get(p.id)!.in_use ? 'bg-emerald-500/20 text-emerald-300' : 'bg-zinc-800 text-zinc-400'
+                  }`}
+                  title={t('teamRating')}
+                >
+                  👥 {community.get(p.id)!.avg_rating}
+                </span>
               )}
               {p.is_vip && (
                 <span className="shrink-0 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-black tracking-wide text-amber-400">
@@ -134,6 +170,8 @@ export function PlayerList({ players: initialPlayers, isManager = false }: Props
       {editing && isManager && (
         <EditPlayerModal
           player={editing}
+          community={community.get(editing.id)}
+          onPhotoChange={handlePhotoChange}
           onSave={handleSave}
           onDelete={handleDelete}
           onClose={() => setEditing(null)}

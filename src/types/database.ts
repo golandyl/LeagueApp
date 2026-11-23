@@ -26,6 +26,7 @@ export type Database = {
           overtime_enabled: boolean
           overtime_length_minutes: number
           overtime_type: 'GOLDEN_GOAL' | 'CLASSIC'
+          rating_source: 'auto' | 'manager' | 'community'
           penalties_enabled: boolean
           points_draw: number
           points_loss: number
@@ -51,6 +52,7 @@ export type Database = {
           overtime_enabled?: boolean
           overtime_length_minutes?: number
           overtime_type?: 'GOLDEN_GOAL' | 'CLASSIC'
+          rating_source?: 'auto' | 'manager' | 'community'
           penalties_enabled?: boolean
           points_draw?: number
           points_loss?: number
@@ -75,6 +77,7 @@ export type Database = {
           overtime_enabled?: boolean
           overtime_length_minutes?: number
           overtime_type?: 'GOLDEN_GOAL' | 'CLASSIC'
+          rating_source?: 'auto' | 'manager' | 'community'
           penalties_enabled?: boolean
           points_draw?: number
           points_loss?: number
@@ -272,6 +275,8 @@ export type Database = {
         Row: {
           created_at: string
           full_name: string
+          phone: string | null
+          photo_url: string | null
           id: string
           is_ghost: boolean
           is_vip: boolean
@@ -286,6 +291,8 @@ export type Database = {
         Insert: {
           created_at?: string
           full_name: string
+          phone?: string | null
+          photo_url?: string | null
           id?: string
           is_ghost?: boolean
           is_vip?: boolean
@@ -300,6 +307,8 @@ export type Database = {
         Update: {
           created_at?: string
           full_name?: string
+          phone?: string | null
+          photo_url?: string | null
           id?: string
           is_ghost?: boolean
           is_vip?: boolean
@@ -618,6 +627,32 @@ export type Database = {
         Args: { p_league_id: string }
         Returns: Database["public"]["Tables"]["players"]["Row"][]
         SetofOptions: { from: "*"; to: "players"; isOneToOne: false; isSetofReturn: true }
+      }
+      get_player_code:        { Args: { p_player_id: string }; Returns: string }
+      regenerate_player_code: { Args: { p_player_id: string }; Returns: string }
+      rater_login: {
+        Args: { p_league_id: string; p_code: string }
+        Returns: { player_id: string; full_name: string }[]
+      }
+      get_rating_queue: {
+        Args: { p_league_id: string; p_code: string }
+        Returns: {
+          player_id: string; full_name: string; photo_url: string | null; games_played: number
+          my_rating: number | null; my_position: Database["public"]["Enums"]["position_type"] | null
+        }[]
+      }
+      save_peer_rating: {
+        Args: { p_league_id: string; p_code: string; p_ratee_id: string; p_rating: number; p_position: Database["public"]["Enums"]["position_type"] }
+        Returns: undefined
+      }
+      get_community_ratings: {
+        Args: { p_league_id: string }
+        Returns: {
+          player_id: string; rater_count: number; avg_rating: number | null; community_rating: number | null
+          community_position: Database["public"]["Enums"]["position_type"] | null
+          effective_rating: number; effective_position: Database["public"]["Enums"]["position_type"]
+          uses_community: boolean
+        }[]
       }
     }
     Enums: {

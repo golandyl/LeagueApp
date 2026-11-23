@@ -36,7 +36,7 @@ const POSITION_STYLE: Record<string, string> = {
 type Slot = { _id: string; isGhost?: boolean }
 interface PreviewTeam { players: Slot[]; color: string }
 
-export function StartTournamentButton({ leagueId, players, onCreated }: Props) {
+export function StartTournamentButton({ leagueId, players: rawPlayers, onCreated }: Props) {
   const t       = useTranslations('tournament')
   const tDraft  = useTranslations('draft')
   const tCommon = useTranslations('common')
@@ -54,6 +54,17 @@ export function StartTournamentButton({ leagueId, players, onCreated }: Props) {
   const [previewTeams, setPreviewTeams] = useState<PreviewTeam[]>([])
   const [loading,      setLoading]      = useState(false)
   const [error,        setError]        = useState<string | null>(null)
+  // Rating/position team balancing should use — the manager's own, or the
+  // players' (team) rating, depending on the league's rating_source setting.
+  const [effective, setEffective] = useState<Map<string, { rating: number; position: Player['position'] }>>(() => new Map())
+
+  const players = useMemo(
+    () => rawPlayers.map(p => {
+      const e = effective.get(p.id)
+      return e ? { ...p, rating: e.rating, position: e.position } : p
+    }),
+    [rawPlayers, effective],
+  )
 
   // Used in the preview step to look up player data by id
   const playerMap = useMemo(() => new Map(players.map(p => [p.id, p])), [players])
@@ -84,6 +95,15 @@ export function StartTournamentButton({ leagueId, players, onCreated }: Props) {
     setStep('attendance')
     setError(null)
     setOpen(true)
+
+    try {
+      const { data: eff } = await createClient().rpc('get_community_ratings', { p_league_id: leagueId })
+      if (eff) {
+        setEffective(new Map(eff.map(r => [r.player_id, { rating: r.effective_rating, position: r.effective_position }])))
+      }
+    } catch {
+      // fall back to the manager's ratings
+    }
 
     try {
       const supabase = createClient()

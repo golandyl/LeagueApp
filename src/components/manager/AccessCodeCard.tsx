@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
+import { openWhatsApp } from '@/lib/whatsapp'
 
 interface Props {
   tournamentId: string
@@ -60,7 +61,7 @@ export function AccessCodeCard({ tournamentId }: Props) {
   return (
     <div className="space-y-2 rounded-xl bg-zinc-900 px-5 py-4 ring-1 ring-zinc-800">
       <p className="text-xs font-bold uppercase tracking-tight text-zinc-500">{t('accessCodeLabel')}</p>
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="font-mono text-2xl font-black tracking-[0.3em] text-white">
           {code ?? '······'}
         </span>
@@ -71,6 +72,14 @@ export function AccessCodeCard({ tournamentId }: Props) {
             className="rounded-lg bg-zinc-800 px-3 py-2 text-xs font-bold text-zinc-200 transition-all hover:bg-zinc-700 active:scale-95 disabled:opacity-40"
           >
             {copied ? t('accessCodeCopied') : t('accessCodeCopy')}
+          </button>
+          <button
+            onClick={() => { if (code) openWhatsApp(t('accessCodeShareMessage', { code })) }}
+            disabled={!code}
+            aria-label={t('accessCodeShare')}
+            className="rounded-lg bg-[#25D366] px-3 py-2 text-xs font-black text-white transition-all active:scale-95 disabled:opacity-40"
+          >
+            {t('accessCodeShare')}
           </button>
           <button
             onClick={() => { void handleRegenerate() }}

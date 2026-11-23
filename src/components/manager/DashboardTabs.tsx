@@ -17,6 +17,7 @@ import { SignupControlPanel }      from './SignupControlPanel'
 import { TournamentSignup }        from './TournamentSignup'
 import { InsuranceFormCard }       from './InsuranceFormCard'
 import { SignupAutomationCard }    from './SignupAutomationCard'
+import { RatingSettingsCard }      from './RatingSettingsCard'
 import type { Tables } from '@/types/database'
 import type { TabId } from '@/types/dashboard'
 
@@ -552,13 +553,15 @@ interface RosterPanelProps {
 
 function RosterPanel({ leagueId, players, isManager }: RosterPanelProps) {
   const t = useTranslations('dashboard')
+  const [ratingsVersion, setRatingsVersion] = useState(0)
 
   return (
     <div className="space-y-4">
+      {isManager && <RatingSettingsCard leagueId={leagueId} onChange={() => setRatingsVersion(v => v + 1)} />}
       {players.length === 0 ? (
         <p className="py-8 text-center text-sm text-zinc-500">{t('noPlayers')}</p>
       ) : (
-        <PlayerList players={players} isManager={isManager} />
+        <PlayerList leagueId={leagueId} players={players} isManager={isManager} ratingsVersion={ratingsVersion} />
       )}
       {isManager && <AddPlayerForm leagueId={leagueId} />}
     </div>
