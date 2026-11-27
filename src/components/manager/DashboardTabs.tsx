@@ -42,6 +42,8 @@ export interface DashboardTabsProps {
   teamPlayers:  { player_id: string; team_id: string }[]
   isManager:    boolean
   initialTab?:  TabId
+  // Opens Edit Player for this player on the Roster tab (link from a code request)
+  focusPlayerId?: string
 }
 
 export function DashboardTabs({
@@ -58,6 +60,7 @@ export function DashboardTabs({
   teamPlayers,
   isManager,
   initialTab = 'matchday',
+  focusPlayerId,
 }: DashboardTabsProps) {
   const t = useTranslations('dashboard')
 
@@ -307,7 +310,7 @@ export function DashboardTabs({
           role="tabpanel"
           className="px-4 py-6"
         >
-          <RosterPanel leagueId={leagueId} players={players} isManager={isManager} />
+          <RosterPanel leagueId={leagueId} players={players} isManager={isManager} focusPlayerId={focusPlayerId} />
         </div>
       )}
 
@@ -549,9 +552,10 @@ interface RosterPanelProps {
   leagueId:  string
   players:   Player[]
   isManager: boolean
+  focusPlayerId?: string
 }
 
-function RosterPanel({ leagueId, players, isManager }: RosterPanelProps) {
+function RosterPanel({ leagueId, players, isManager, focusPlayerId }: RosterPanelProps) {
   const t = useTranslations('dashboard')
   const [ratingsVersion, setRatingsVersion] = useState(0)
 
@@ -561,7 +565,7 @@ function RosterPanel({ leagueId, players, isManager }: RosterPanelProps) {
       {players.length === 0 ? (
         <p className="py-8 text-center text-sm text-zinc-500">{t('noPlayers')}</p>
       ) : (
-        <PlayerList leagueId={leagueId} players={players} isManager={isManager} ratingsVersion={ratingsVersion} />
+        <PlayerList leagueId={leagueId} players={players} isManager={isManager} ratingsVersion={ratingsVersion} focusPlayerId={focusPlayerId} />
       )}
       {isManager && <AddPlayerForm leagueId={leagueId} />}
     </div>

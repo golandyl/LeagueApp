@@ -22,11 +22,16 @@ export function RatingSettingsCard({ leagueId, onChange }: Props) {
   const [source, setSource] = useState<Source | null>(null)
   const [error,  setError]  = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const [wa,       setWa]       = useState('')
+  const [savedWa,  setSavedWa]  = useState('')
+  const [waStatus, setWaStatus] = useState<'idle' | 'saving' | 'saved'>('idle')
 
   useEffect(() => {
     void (async () => {
-      const { data } = await createClient().from('leagues').select('rating_source').eq('id', leagueId).single()
+      const { data } = await createClient().from('leagues').select('rating_source, manager_whatsapp').eq('id', leagueId).single()
       setSource((data?.rating_source as Source | undefined) ?? 'auto')
+      setWa(data?.manager_whatsapp ?? '')
+      setSavedWa(data?.manager_whatsapp ?? '')
     })()
   }, [leagueId])
 
@@ -38,6 +43,17 @@ export function RatingSettingsCard({ leagueId, onChange }: Props) {
     const { error: upErr } = await createClient().from('leagues').update({ rating_source: next }).eq('id', leagueId)
     if (upErr) { setSource(prev); setError(upErr.message); return }
     onChange?.()
+  }
+
+  async function saveWa() {
+    setError(null)
+    setWaStatus('saving')
+    const clean = wa.trim() || null
+    const { error: upErr } = await createClient().from('leagues').update({ manager_whatsapp: clean }).eq('id', leagueId)
+    if (upErr) { setError(upErr.message); setWaStatus('idle'); return }
+    setSavedWa(clean ?? '')
+    setWaStatus('saved')
+    setTimeout(() => setWaStatus('idle'), 1500)
   }
 
   async function copyLink() {
@@ -88,7 +104,29 @@ export function RatingSettingsCard({ leagueId, onChange }: Props) {
           {copied ? t('copied') : t('copyLink')}
         </button>
       </div>
-      <p className="text-[11px] text-zinc-500">{t('codesHint')}</p>
+      <div className="border-t border-zinc-800 pt-3">
+        <p className="mb-1.5 text-xs text-zinc-400">{t('myWhatsapp')}</p>
+        <div className="flex gap-2">
+          <input
+            type="tel"
+            inputMode="tel"
+            dir="ltr"
+            value={wa}
+            onChange={e => setWa(e.target.value)}
+            placeholder="050-1234567"
+            maxLength={30}
+            className="min-w-0 flex-1 rounded-lg bg-zinc-800 px-3 py-2 text-sm text-white placeholder:text-zinc-600 outline-none focus:ring-2 focus:ring-emerald-500"
+          />
+          <button
+            onClick={() => { void saveWa() }}
+            disabled={waStatus === 'saving' || wa.trim() === savedWa}
+            className="shrink-0 rounded-lg bg-zinc-800 px-3 py-2 text-xs font-bold text-zinc-200 transition-all hover:bg-zinc-700 active:scale-95 disabled:opacity-40"
+          >
+            {waStatus === 'saving' ? '…' : waStatus === 'saved' ? '✓' : t('saveNumber')}
+          </button>
+        </div>
+        <p className="mt-1.5 text-[11px] leading-snug text-zinc-500">{t('myWhatsappHint')}</p>
+      </div>
       {error && <p className="text-xs font-semibold text-rose-400">{error}</p>}
     </div>
   )

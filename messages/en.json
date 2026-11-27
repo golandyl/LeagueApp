@@ -523,7 +523,7 @@
     "copyLink": "Copy link",
     "copied": "Copied!",
     "shareMessage": "⭐ Rate the players! Open the link and enter your personal code:\n{url}",
-    "codesHint": "Each player needs their personal code — send it from Edit Player.",
+    "codesHint": "Players without a code can ask you for one from the rating page, or you can send it from Edit Player.",
     "notMe": "Not {name}?",
     "loginTitle": "Rate the players",
     "loginHint": "Enter the personal code the manager sent you on WhatsApp.",
@@ -552,6 +552,17 @@
     "skip": "Skip",
     "next": "Next",
     "saveNext": "Save & next",
-    "everyone": "Everyone"
+    "everyone": "Everyone",
+    "myWhatsapp": "Your WhatsApp number",
+    "myWhatsappHint": "Players without a code tap \"Ask for my code\" on the rating page and it messages you here. Shown to anyone who opens the rating page.",
+    "saveNumber": "Save",
+    "askMessage": "Hi! It's {name} 🙋\nCan I get my code for rating the players?\n{link}",
+    "noCode": "Don't have a code? Ask for it",
+    "askSent": "WhatsApp opened. Send the message and you'll get your code soon.",
+    "whoAreYou": "Who are you?",
+    "askButton": "Ask the manager on WhatsApp",
+    "myRanking": "My ranking",
+    "onlyYou": "Only you can see this",
+    "tapToChange": "Tap anyone to change their rating."
   }
 }

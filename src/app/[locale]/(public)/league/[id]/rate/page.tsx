@@ -16,11 +16,27 @@ export default async function RatePage({ params }: Props) {
   const supabase = await createClient()
   const { data: league } = await supabase
     .from('leagues')
-    .select('id, name')
+    .select('id, name, manager_whatsapp')
     .eq('id', leagueId)
     .single()
 
   if (!league) notFound()
 
-  return <RateArena leagueId={league.id} leagueName={league.name} />
+  // Names only — for the "ask the manager for my code" picker.
+  const { data: players } = await supabase
+    .from('players')
+    .select('id, full_name')
+    .eq('league_id', leagueId)
+    .eq('is_ghost', false)
+    .order('full_name')
+
+  return (
+    <RateArena
+      leagueId={league.id}
+      leagueName={league.name}
+      locale={locale}
+      managerWhatsapp={league.manager_whatsapp}
+      players={players ?? []}
+    />
+  )
 }

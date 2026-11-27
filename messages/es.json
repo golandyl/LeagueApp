@@ -523,7 +523,7 @@
     "copyLink": "Copiar enlace",
     "copied": "¡Copiado!",
     "shareMessage": "⭐ ¡Valora a los jugadores! Abre el enlace e introduce tu código personal:\n{url}",
-    "codesHint": "Cada jugador necesita su código personal — envíalo desde Editar jugador.",
+    "codesHint": "Los jugadores sin código pueden pedírtelo desde la página de valoración, o envíalo tú desde Editar jugador.",
     "notMe": "¿No eres {name}?",
     "loginTitle": "Valora a los jugadores",
     "loginHint": "Introduce el código personal que te envió el organizador por WhatsApp.",
@@ -552,6 +552,17 @@
     "skip": "Saltar",
     "next": "Siguiente",
     "saveNext": "Guardar y seguir",
-    "everyone": "Todos"
+    "everyone": "Todos",
+    "myWhatsapp": "Tu número de WhatsApp",
+    "myWhatsappHint": "Quien no tenga código pulsa \"Pedir mi código\" en la página de valoración y te escribe a este número. Lo verá cualquiera que abra esa página.",
+    "saveNumber": "Guardar",
+    "askMessage": "¡Hola! Soy {name} 🙋\n¿Me pasas mi código para valorar a los jugadores?\n{link}",
+    "noCode": "¿No tienes código? Pídelo",
+    "askSent": "Se abrió WhatsApp. Envía el mensaje y pronto recibirás tu código.",
+    "whoAreYou": "¿Quién eres?",
+    "askButton": "Pedirlo por WhatsApp",
+    "myRanking": "Mi ranking",
+    "onlyYou": "Solo tú lo ves",
+    "tapToChange": "Toca a cualquiera para cambiar su nota."
   }
 }

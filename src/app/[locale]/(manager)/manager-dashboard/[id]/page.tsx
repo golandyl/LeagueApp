@@ -14,12 +14,12 @@ type Team  = Tables<'teams'>
 
 interface Props {
   params:       Promise<{ locale: string; id: string }>
-  searchParams: Promise<{ tab?: string }>
+  searchParams: Promise<{ tab?: string; player?: string }>
 }
 
 export default async function ManagerDashboardPage({ params, searchParams }: Props) {
   const { locale, id: leagueId } = await params
-  const { tab } = await searchParams
+  const { tab, player: focusPlayerId } = await searchParams
   const requestedTab = (TAB_IDS as readonly string[]).includes(tab ?? '') ? tab as TabId : 'matchday'
   setRequestLocale(locale)
 
@@ -135,6 +135,7 @@ export default async function ManagerDashboardPage({ params, searchParams }: Pro
         teamPlayers={teamPlayers}
         isManager={isManager}
         initialTab={initialTab}
+        focusPlayerId={isManager ? focusPlayerId : undefined}
       />
 
     </main>

@@ -19,14 +19,17 @@ interface Props {
   isManager?: boolean
   // Bumped by the parent when the rating source changes, to refetch.
   ratingsVersion?: number
+  focusPlayerId?:  string
 }
 
-export function PlayerList({ leagueId, players: initialPlayers, isManager = false, ratingsVersion = 0 }: Props) {
+export function PlayerList({ leagueId, players: initialPlayers, isManager = false, ratingsVersion = 0, focusPlayerId }: Props) {
   const t      = useTranslations('players')
   const router = useRouter()
 
   const [players, setPlayers] = useState<Player[]>(initialPlayers)
-  const [editing, setEditing] = useState<Player | null>(null)
+  const [editing, setEditing] = useState<Player | null>(
+    () => (isManager && focusPlayerId ? initialPlayers.find(p => p.id === focusPlayerId) ?? null : null),
+  )
 
   // Players' (team) ratings — manager only
   const [community, setCommunity] = useState<Map<string, CommunityRating>>(() => new Map())

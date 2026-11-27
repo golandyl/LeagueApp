@@ -6,6 +6,7 @@ import { Link } from '@/i18n/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { normalizeAccessCode } from '@/lib/access-codes'
 import { PlayerAvatar } from '@/components/ui/PlayerAvatar'
+import { openWhatsApp, toWhatsAppNumber } from '@/lib/whatsapp'
 
 type Position = 'DEF' | 'MID' | 'FWD'
 const POSITIONS: Position[] = ['DEF', 'MID', 'FWD']
@@ -35,7 +36,15 @@ function storeCode(leagueId: string, code: string | null) {
   } catch { /* storage blocked — memory copy still works for this visit */ }
 }
 
-export function RateArena({ leagueId, leagueName }: { leagueId: string; leagueName: string }) {
+interface RateArenaProps {
+  leagueId:        string
+  leagueName:      string
+  locale:          string
+  managerWhatsapp: string | null
+  players:         { id: string; full_name: string }[]
+}
+
+export function RateArena({ leagueId, leagueName, locale, managerWhatsapp, players }: RateArenaProps) {
   const t        = useTranslations('ratings')
   const supabase = useMemo(() => createClient(), [])
 
@@ -92,7 +101,14 @@ export function RateArena({ leagueId, leagueName }: { leagueId: string; leagueNa
         {booting ? (
           <p className="py-16 text-center text-sm text-zinc-500">…</p>
         ) : !code || !queue ? (
-          <CodeLogin onSubmit={login} />
+          <CodeLogin
+            onSubmit={login}
+            players={players}
+            onAskForCode={toWhatsAppNumber(managerWhatsapp) ? (p) => {
+              const link = `${window.location.origin}/${locale}/manager-dashboard/${leagueId}?tab=roster&player=${p.id}`
+              openWhatsApp(t('askMessage', { name: p.full_name, link }), managerWhatsapp)
+            } : undefined}
+          />
         ) : (
           <RatingGame leagueId={leagueId} code={code} me={me ?? ''} queue={queue} setQueue={setQueue} onInvalidCode={logout} />
         )}
@@ -103,8 +119,17 @@ export function RateArena({ leagueId, leagueName }: { leagueId: string; leagueNa
 
 // ── Code entry ────────────────────────────────────────────────────────────────
 
-function CodeLogin({ onSubmit }: { onSubmit: (code: string) => Promise<boolean> }) {
+function CodeLogin({
+  onSubmit, players, onAskForCode,
+}: {
+  onSubmit:      (code: string) => Promise<boolean>
+  players:       { id: string; full_name: string }[]
+  onAskForCode?: (player: { id: string; full_name: string }) => void
+}) {
   const t = useTranslations('ratings')
+  const [asking,   setAsking]   = useState(false)
+  const [askId,    setAskId]    = useState('')
+  const [asked,    setAsked]    = useState(false)
   const [value,    setValue]    = useState('')
   const [checking, setChecking] = useState(false)
   const [invalid,  setInvalid]  = useState(false)
@@ -142,6 +167,48 @@ function CodeLogin({ onSubmit }: { onSubmit: (code: string) => Promise<boolean> 
         {checking ? '…' : t('loginButton')}
       </button>
       {invalid && <p className="text-sm font-semibold text-rose-400">{t('loginInvalid')}</p>}
+
+      {/* No code yet — message the manager on WhatsApp */}
+      {onAskForCode && (
+        <div className="border-t border-zinc-800 pt-4">
+          {!asking ? (
+            <button
+              type="button"
+              onClick={() => setAsking(true)}
+              className="text-sm font-bold text-emerald-400 underline underline-offset-4"
+            >
+              {t('noCode')}
+            </button>
+          ) : asked ? (
+            <p className="text-sm text-zinc-300">✅ {t('askSent')}</p>
+          ) : (
+            <div className="space-y-3 text-start">
+              <p className="text-xs text-zinc-400">{t('whoAreYou')}</p>
+              <select
+                value={askId}
+                onChange={e => setAskId(e.target.value)}
+                className="w-full rounded-xl bg-zinc-800 px-3 py-3 text-sm text-white outline-none focus:ring-2 focus:ring-emerald-500 [color-scheme:dark]"
+              >
+                <option value="" disabled>—</option>
+                {players.map(p => <option key={p.id} value={p.id}>{p.full_name}</option>)}
+              </select>
+              <button
+                type="button"
+                disabled={!askId}
+                onClick={() => {
+                  const p = players.find(x => x.id === askId)
+                  if (!p) return
+                  onAskForCode(p)
+                  setAsked(true)
+                }}
+                className="w-full rounded-xl bg-[#25D366] py-3.5 text-sm font-black text-white transition-all active:scale-[0.98] disabled:opacity-40"
+              >
+                {t('askButton')}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </form>
   )
 }
@@ -218,8 +285,15 @@ function RatingGame({
       <div>
         <div className="mb-1.5 flex items-baseline justify-between text-xs font-bold">
           <span className="text-zinc-400">{t('ratingAs', { name: me })}</span>
-          <span className={`tabular-nums transition-colors ${flash ? 'text-emerald-300' : 'text-zinc-400'}`}>
-            {flash ? '✓ ' : ''}{t('progress', { done: ratedCount, total: queue.length })}
+          <span className="flex items-baseline gap-3">
+            {ratedCount > 0 && !done && (
+              <button onClick={() => go(queue.length)} className="text-emerald-400 underline underline-offset-4">
+                🏆 {t('myRanking')}
+              </button>
+            )}
+            <span className={`tabular-nums transition-colors ${flash ? 'text-emerald-300' : 'text-zinc-400'}`}>
+              {flash ? '✓ ' : ''}{t('progress', { done: ratedCount, total: queue.length })}
+            </span>
           </span>
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-zinc-800">
@@ -235,6 +309,7 @@ function RatingGame({
           <p className="text-6xl" aria-hidden="true">🏆</p>
           <h2 className="text-2xl font-black">{ratedCount === queue.length ? t('allDone') : t('reachedEnd')}</h2>
           <p className="text-sm text-zinc-400">{t('doneHint', { n: ratedCount })}</p>
+          {ratedCount > 0 && <MyRanking queue={queue} onPick={go} />}
           {ratedCount < queue.length && (
             <button
               onClick={() => go(queue.findIndex(q => q.my_rating === null))}
@@ -359,5 +434,67 @@ function RatingGame({
         </div>
       </div>
     </>
+  )
+}
+
+// ── "My ranking" — the rater's own league table, private to them ─────────────
+// Groups everyone they rated by score, best first, so it's easy to spot
+// "wait, I put him above him?" and tap to change it.
+
+function MyRanking({ queue, onPick }: { queue: QueueItem[]; onPick: (index: number) => void }) {
+  const t = useTranslations('ratings')
+
+  const tiers = useMemo(() => {
+    const byScore = new Map<number, { item: QueueItem; index: number }[]>()
+    queue.forEach((item, index) => {
+      if (item.my_rating === null) return
+      const list = byScore.get(item.my_rating) ?? []
+      list.push({ item, index })
+      byScore.set(item.my_rating, list)
+    })
+    return [...byScore.entries()]
+      .sort((a, b) => b[0] - a[0])
+      .map(([score, list]) => ({ score, list: list.sort((a, b) => a.item.full_name.localeCompare(b.item.full_name)) }))
+  }, [queue])
+
+  const medal = (i: number) => (i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '')
+
+  return (
+    <div className="space-y-2 text-start">
+      <div className="flex items-baseline justify-between">
+        <p className="text-sm font-black text-white">🏆 {t('myRanking')}</p>
+        <p className="text-[11px] text-zinc-500">🔒 {t('onlyYou')}</p>
+      </div>
+      <p className="text-[11px] text-zinc-500">{t('tapToChange')}</p>
+      <div className="space-y-1.5">
+        {tiers.map(({ score, list }, i) => (
+          <div key={score} className="flex items-start gap-3 rounded-xl bg-zinc-800/60 p-2.5">
+            <div className="flex w-10 shrink-0 flex-col items-center pt-1">
+              <span className="text-2xl font-black tabular-nums leading-none text-amber-400">{score}</span>
+              <span className="mt-0.5 h-4 text-sm leading-none">{medal(i)}</span>
+            </div>
+            <div className="flex min-w-0 flex-1 flex-wrap gap-2">
+              {list.map(({ item, index }) => (
+                <button
+                  key={item.player_id}
+                  onClick={() => onPick(index)}
+                  className="flex w-14 flex-col items-center gap-1 rounded-lg p-1 transition-colors hover:bg-zinc-700 active:scale-95"
+                >
+                  <PlayerAvatar name={item.full_name} photoUrl={item.photo_url} size={36} />
+                  <span className="w-full truncate text-center text-[10px] font-semibold text-zinc-300">
+                    {item.full_name.split(' ')[0]}
+                  </span>
+                  {item.my_position && (
+                    <span className="text-[9px] font-black" style={{ color: POS_COLOR[item.my_position] }}>
+                      {item.my_position}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
   )
 }

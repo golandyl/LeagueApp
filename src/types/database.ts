@@ -27,6 +27,7 @@ export type Database = {
           overtime_length_minutes: number
           overtime_type: 'GOLDEN_GOAL' | 'CLASSIC'
           rating_source: 'auto' | 'manager' | 'community'
+          manager_whatsapp: string | null
           penalties_enabled: boolean
           points_draw: number
           points_loss: number
@@ -53,6 +54,7 @@ export type Database = {
           overtime_length_minutes?: number
           overtime_type?: 'GOLDEN_GOAL' | 'CLASSIC'
           rating_source?: 'auto' | 'manager' | 'community'
+          manager_whatsapp?: string | null
           penalties_enabled?: boolean
           points_draw?: number
           points_loss?: number
@@ -78,6 +80,7 @@ export type Database = {
           overtime_length_minutes?: number
           overtime_type?: 'GOLDEN_GOAL' | 'CLASSIC'
           rating_source?: 'auto' | 'manager' | 'community'
+          manager_whatsapp?: string | null
           penalties_enabled?: boolean
           points_draw?: number
           points_loss?: number
