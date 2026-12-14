@@ -116,7 +116,8 @@
     "emptyMatchdaySignupCta": "Записаться на следующую игру",
     "emptyMatchdayStatsCta": "Статистика и таблица",
     "accessCodeShare": "WhatsApp",
-    "accessCodeShareMessage": "⚽ Код доступа на сегодня: *{code}*\nОткрой игру на сайте и введи его, чтобы вести счёт."
+    "accessCodeShareMessage": "⚽ Код доступа на сегодня: *{code}*\nОткрой игру на сайте и введи его, чтобы вести счёт.",
+    "archiveNightStats": "Статистика вечера"
   },
   "teams": {
     "avgRating": "Ср.",
@@ -222,7 +223,13 @@
     "confirmAndStart": "Подтвердить и начать"
   },
   "settings": {
-    "title": "Настройки лиги"
+    "title": "Настройки лиги",
+    "points": "Очки",
+    "pointsHint": "Серия пенальти считается ничьей — победитель просто остаётся на поле.",
+    "pointsWin": "Победа",
+    "pointsOtWin": "Победа в овертайме",
+    "pointsDraw": "Ничья / пенальти",
+    "pointsLoss": "Поражение"
   },
   "admin": {
     "tabAdmin": "Админ",
@@ -296,7 +303,9 @@
     "accessCodeUnlock": "Открыть",
     "accessCodeInvalid": "Неверный или устаревший код доступа.",
     "saveFailed": "Не удалось сохранить — проверьте соединение и попробуйте ещё раз.",
-    "finishNow": "Завершить игру сейчас"
+    "finishNow": "Завершить игру сейчас",
+    "removeGoal": "Удалить гол",
+    "removeGoalConfirm": "Удалить?"
   },
   "editMatch": {
     "title": "Редактировать результат матча",
@@ -564,5 +573,52 @@
     "myRanking": "Мой рейтинг",
     "onlyYou": "Видишь только ты",
     "tapToChange": "Нажми на игрока, чтобы изменить оценку."
+  },
+  "stats": {
+    "season": "Сезон",
+    "lastNight": "Последний вечер",
+    "seasonHint": "Все вечера вместе.",
+    "leaderGoals": "Лучший бомбардир",
+    "leaderAssists": "Лучший ассистент",
+    "leaderWins": "Больше всего побед",
+    "sort_goals": "Голы",
+    "sort_assists": "Передачи",
+    "sort_ga": "Г+П",
+    "sort_w": "Победы",
+    "sort_winPct": "% побед",
+    "sort_nights": "Вечера",
+    "colPlayer": "Игрок",
+    "col_gp": "И",
+    "col_w": "В",
+    "col_goals": "Г",
+    "col_assists": "П",
+    "col_ga": "Г+П",
+    "col_winPct": "%В",
+    "col_nights": "Вечера",
+    "notEnough": "{count} игроков пока без рейтинга (мин. {min})",
+    "noStats": "Статистика появится после первого завершённого вечера 🏁",
+    "noGoalsHint": "Отмечайте авторов голов во время игр",
+    "showAll": "Показать всех ({count})",
+    "showLess": "Свернуть",
+    "tiedWith": "+{count}",
+    "highlights": "Лучшие моменты",
+    "nightStats": "Статистика вечера",
+    "postWhatsApp": "📤 Опубликовать в WhatsApp",
+    "copyText": "Скопировать текст",
+    "copied": "Скопировано!",
+    "pointsKey": "Победа {win} · В овертайме {ot} · Ничья / пенальти {draw} · Поражение {loss}"
+  },
+  "summary": {
+    "champions": "Чемпионы",
+    "pts": "{count} очк.",
+    "table": "Таблица",
+    "record": "{w}В {d}Н {l}П",
+    "topScorer": "Лучший бомбардир",
+    "topAssister": "Лучший ассистент",
+    "factRun": "{team}: {count} побед подряд",
+    "factBiggest": "Крупнейшая победа: {winner} над {loser} с разницей {margin}",
+    "factGolden": "Золотых голов сегодня: {count}",
+    "seasonTable": "Таблица сезона",
+    "signOff": "До встречи на следующей неделе 👋"
   }
 }

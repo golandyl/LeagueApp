@@ -25,6 +25,7 @@ export function AddPlayerForm({ leagueId }: Props) {
 
   const [open,        setOpen]        = useState(false)
   const [name,        setName]        = useState('')
+  const [phone,       setPhone]       = useState('')
   const [rating,      setRating]      = useState(5)
   const [position,    setPosition]    = useState<Position>('MID')
   const [stamina,     setStamina]     = useState<Stamina>('Med')
@@ -42,7 +43,7 @@ export function AddPlayerForm({ leagueId }: Props) {
   const [duplicateOf, setDuplicateOf] = useState<string | null>(null)
 
   function resetForm() {
-    setName(''); setRating(5); setPosition('MID'); setStamina('Med'); setIsVip(false); setIsVerified(false)
+    setName(''); setPhone(''); setRating(5); setPosition('MID'); setStamina('Med'); setIsVip(false); setIsVerified(false)
     setDuplicateOf(null); setError(null)
   }
 
@@ -58,6 +59,7 @@ export function AddPlayerForm({ leagueId }: Props) {
       is_ghost:  false,
       is_vip:    isVip,
       is_verified: isVerified,
+      phone:     phone.trim() || null,
     })
     setLoading(false)
     if (insertError) { setError(insertError.message); return }
@@ -137,6 +139,18 @@ export function AddPlayerForm({ leagueId }: Props) {
         placeholder={t('fullName')}
         required
         className="w-full rounded-xl bg-slate-700 px-4 py-3 text-sm text-white placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-emerald-500"
+      />
+
+      {/* Phone — manager-only, used for WhatsApp */}
+      <input
+        type="tel"
+        inputMode="tel"
+        value={phone}
+        onChange={e => setPhone(e.target.value)}
+        placeholder={`${t('phone')} · 050-1234567`}
+        maxLength={30}
+        dir="ltr"
+        className="w-full rounded-xl bg-slate-700 px-4 py-3 text-sm text-white placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-emerald-500 rtl:text-right"
       />
 
       <div className="grid grid-cols-3 gap-2">

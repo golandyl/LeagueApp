@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { useRouter } from '@/i18n/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { TeamsPanel } from './TeamsPanel'
+import { NightStats } from '@/components/stats/NightStats'
 import type { Tables } from '@/types/database'
 
 type Tournament = Tables<'tournaments'>
@@ -200,6 +201,13 @@ function ArchiveCard({
           )}
           {details && (
             <>
+              <section className="space-y-3">
+                <h3 className="text-xs font-black uppercase tracking-widest text-slate-400">
+                  {t('archiveNightStats')}
+                </h3>
+                <NightStats leagueId={tournament.league_id} tournament={tournament} />
+              </section>
+
               <section className="space-y-3">
                 <h3 className="text-xs font-black uppercase tracking-widest text-slate-400">
                   {t('archiveRosters')}

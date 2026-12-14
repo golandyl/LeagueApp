@@ -299,6 +299,14 @@ export function MatchArena({
           const updated = payload.new as Match
           setHomeScore(updated.home_score ?? 0)
           setAwayScore(updated.away_score ?? 0)
+          // A removed goal has no DELETE broadcast we can filter on, so
+          // re-read the log when the score changes.
+          void supabase
+            .from('match_events')
+            .select('*')
+            .eq('match_id', match.id)
+            .order('minute', { ascending: true })
+            .then(({ data }) => { if (data) setRawEvents(data) })
           if (updated.status === 'live') {
             setPlayedAt(updated.played_at)
             setPausedAt(null)
@@ -427,6 +435,25 @@ export function MatchArena({
             : tErr('goalFailed'),
       )
     }
+  }
+
+  // Undo a wrongly entered goal — live game only; finished games use Manual fix.
+  async function handleRemoveGoal(goalId: string) {
+    setSaveError(null)
+    const { data, error } = await supabase.rpc('remove_live_goal', { p_goal_id: goalId })
+    if (error) {
+      setSaveError(error.message.includes('ACCESS_DENIED') ? t('accessCodeInvalid') : tErr('goalFailed'))
+      return
+    }
+    const row = data?.[0]
+    if (row) { setHomeScore(row.home_score); setAwayScore(row.away_score) }
+    setRawEvents(prev => {
+      const goal = prev.find(e => e.id === goalId)
+      if (!goal) return prev
+      const assist = prev.find(e =>
+        e.event_type === 'assist' && e.team_id === goal.team_id && e.minute === goal.minute)
+      return prev.filter(e => e.id !== goalId && e.id !== assist?.id)
+    })
   }
 
   // Pause: snapshot current time as paused_at
@@ -721,6 +748,7 @@ export function MatchArena({
           awayTeam={awayTeam}
           homePlayers={homePlayers}
           awayPlayers={awayPlayers}
+          onRemove={canControl ? handleRemoveGoal : undefined}
         />
       )}
 
@@ -900,15 +928,19 @@ function FinalScreen({
 }
 
 function GoalLog({
-  goals, homeTeam, awayTeam, homePlayers, awayPlayers,
+  goals, homeTeam, awayTeam, homePlayers, awayPlayers, onRemove,
 }: {
   goals:       RecordedGoal[]
   homeTeam:    Team
   awayTeam:    Team
   homePlayers: Player[]
   awayPlayers: Player[]
+  // Live game only: lets whoever runs it undo a wrong goal.
+  onRemove?:   (goalId: string) => Promise<void>
 }) {
   const t          = useTranslations('match')
+  const [confirmId, setConfirmId] = useState<string | null>(null)
+  const [removing,  setRemoving]  = useState(false)
   const allPlayers = [...homePlayers, ...awayPlayers]
 
   const playerName = (id: string | null) =>
@@ -943,6 +975,30 @@ function GoalLog({
                 <span className="shrink-0 text-xs text-zinc-400">
                   ▶ {playerName(g.assistId)}
                 </span>
+              )}
+              {onRemove && (
+                confirmId === g.id ? (
+                  <button
+                    onClick={async () => {
+                      setRemoving(true)
+                      await onRemove(g.id)
+                      setRemoving(false)
+                      setConfirmId(null)
+                    }}
+                    disabled={removing}
+                    className="shrink-0 rounded-md bg-rose-700 px-2 py-0.5 text-xs font-bold text-white disabled:opacity-50"
+                  >
+                    {removing ? '…' : t('removeGoalConfirm')}
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => setConfirmId(g.id)}
+                    aria-label={t('removeGoal')}
+                    className="shrink-0 px-1.5 text-sm font-bold text-zinc-600 hover:text-rose-400"
+                  >
+                    ✕
+                  </button>
+                )
               )}
             </li>
           )

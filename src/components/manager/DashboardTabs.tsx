@@ -423,7 +423,7 @@ function MatchdayPanel({
 
               {tournament && (
                 <FinishTournamentButton
-                  tournamentId={tournament.id}
+                  tournament={tournament}
                   leagueId={leagueId}
                   onFinished={onTournamentFinished}
                 />

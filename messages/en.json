@@ -116,7 +116,8 @@
     "emptyMatchdaySignupCta": "Sign up for the next matchday",
     "emptyMatchdayStatsCta": "See stats & standings",
     "accessCodeShare": "WhatsApp",
-    "accessCodeShareMessage": "⚽ Game access code for today: *{code}*\nOpen a game on the site and enter it to run the scoreboard."
+    "accessCodeShareMessage": "⚽ Game access code for today: *{code}*\nOpen a game on the site and enter it to run the scoreboard.",
+    "archiveNightStats": "Night stats"
   },
   "teams": {
     "avgRating": "Avg",
@@ -222,7 +223,13 @@
     "confirmAndStart": "Confirm & Start"
   },
   "settings": {
-    "title": "League Settings"
+    "title": "League Settings",
+    "points": "Points",
+    "pointsHint": "A penalty shootout counts as a draw — the winner just stays on the pitch.",
+    "pointsWin": "Win",
+    "pointsOtWin": "Extra-time win",
+    "pointsDraw": "Draw / pens",
+    "pointsLoss": "Loss"
   },
   "admin": {
     "tabAdmin": "Admin",
@@ -296,7 +303,9 @@
     "accessCodeUnlock": "Unlock",
     "accessCodeInvalid": "Wrong or expired access code.",
     "saveFailed": "Couldn't save — check your connection and try again.",
-    "finishNow": "Finish game now"
+    "finishNow": "Finish game now",
+    "removeGoal": "Remove goal",
+    "removeGoalConfirm": "Remove?"
   },
   "editMatch": {
     "title": "Edit Match Result",
@@ -564,5 +573,52 @@
     "myRanking": "My ranking",
     "onlyYou": "Only you can see this",
     "tapToChange": "Tap anyone to change their rating."
+  },
+  "stats": {
+    "season": "Season",
+    "lastNight": "Last night",
+    "seasonHint": "All nights added up.",
+    "leaderGoals": "Top scorer",
+    "leaderAssists": "Top assister",
+    "leaderWins": "Most wins",
+    "sort_goals": "Goals",
+    "sort_assists": "Assists",
+    "sort_ga": "G+A",
+    "sort_w": "Wins",
+    "sort_winPct": "Win %",
+    "sort_nights": "Nights",
+    "colPlayer": "Player",
+    "col_gp": "GP",
+    "col_w": "W",
+    "col_goals": "G",
+    "col_assists": "A",
+    "col_ga": "G+A",
+    "col_winPct": "Win%",
+    "col_nights": "Nights",
+    "notEnough": "{count, plural, one {# player} other {# players}} not ranked yet (min {min})",
+    "noStats": "Stats appear after the first finished night 🏁",
+    "noGoalsHint": "Log scorers during games to fill this",
+    "showAll": "Show all ({count})",
+    "showLess": "Show less",
+    "tiedWith": "+{count}",
+    "highlights": "Highlights",
+    "nightStats": "Night stats",
+    "postWhatsApp": "📤 Post on WhatsApp",
+    "copyText": "Copy text",
+    "copied": "Copied!",
+    "pointsKey": "Win {win} · Extra-time win {ot} · Draw / penalties {draw} · Loss {loss}"
+  },
+  "summary": {
+    "champions": "Champions",
+    "pts": "{count} pts",
+    "table": "Table",
+    "record": "{w}W {d}D {l}L",
+    "topScorer": "Top scorer",
+    "topAssister": "Top assister",
+    "factRun": "{team} won {count} in a row",
+    "factBiggest": "Biggest win: {winner} beat {loser} by {margin}",
+    "factGolden": "{count, plural, one {# golden goal} other {# golden goals}} tonight",
+    "seasonTable": "Season table",
+    "signOff": "See you next week 👋"
   }
 }

@@ -116,7 +116,8 @@
     "emptyMatchdaySignupCta": "سجّل ليوم المباريات القادم",
     "emptyMatchdayStatsCta": "الإحصائيات والترتيب",
     "accessCodeShare": "واتساب",
-    "accessCodeShareMessage": "⚽ رمز الوصول لمباريات اليوم: *{code}*\nافتح مباراة في الموقع وأدخله لإدارة النتيجة."
+    "accessCodeShareMessage": "⚽ رمز الوصول لمباريات اليوم: *{code}*\nافتح مباراة في الموقع وأدخله لإدارة النتيجة.",
+    "archiveNightStats": "إحصائيات الليلة"
   },
   "teams": {
     "avgRating": "متوسط",
@@ -222,7 +223,13 @@
     "confirmAndStart": "تأكيد والبدء"
   },
   "settings": {
-    "title": "إعدادات الدوري"
+    "title": "إعدادات الدوري",
+    "points": "النقاط",
+    "pointsHint": "ركلات الترجيح تُحسب تعادلًا — الفائز يبقى في الملعب فقط.",
+    "pointsWin": "فوز",
+    "pointsOtWin": "فوز بالوقت الإضافي",
+    "pointsDraw": "تعادل / ركلات",
+    "pointsLoss": "خسارة"
   },
   "admin": {
     "tabAdmin": "الإدارة",
@@ -296,7 +303,9 @@
     "accessCodeUnlock": "فتح",
     "accessCodeInvalid": "رمز الوصول غير صحيح أو منتهي الصلاحية.",
     "saveFailed": "تعذّر الحفظ — تحقق من الاتصال وحاول مرة أخرى.",
-    "finishNow": "إنهاء المباراة الآن"
+    "finishNow": "إنهاء المباراة الآن",
+    "removeGoal": "إزالة الهدف",
+    "removeGoalConfirm": "إزالة؟"
   },
   "editMatch": {
     "title": "تعديل نتيجة المباراة",
@@ -564,5 +573,52 @@
     "myRanking": "ترتيبي",
     "onlyYou": "أنت فقط ترى هذا",
     "tapToChange": "اضغط على أي لاعب لتغيير تقييمه."
+  },
+  "stats": {
+    "season": "الموسم",
+    "lastNight": "الليلة الأخيرة",
+    "seasonHint": "مجموع كل الليالي.",
+    "leaderGoals": "الهداف",
+    "leaderAssists": "صانع الأهداف",
+    "leaderWins": "الأكثر فوزًا",
+    "sort_goals": "أهداف",
+    "sort_assists": "تمريرات",
+    "sort_ga": "أ+ت",
+    "sort_w": "انتصارات",
+    "sort_winPct": "% فوز",
+    "sort_nights": "ليالٍ",
+    "colPlayer": "اللاعب",
+    "col_gp": "لعب",
+    "col_w": "ف",
+    "col_goals": "أ",
+    "col_assists": "ت",
+    "col_ga": "أ+ت",
+    "col_winPct": "% فوز",
+    "col_nights": "ليالٍ",
+    "notEnough": "{count} لاعبين غير مصنفين بعد (الحد الأدنى {min})",
+    "noStats": "تظهر الإحصائيات بعد أول ليلة منتهية 🏁",
+    "noGoalsHint": "سجّل الهدافين أثناء المباريات",
+    "showAll": "عرض الكل ({count})",
+    "showLess": "عرض أقل",
+    "tiedWith": "+{count}",
+    "highlights": "أبرز اللحظات",
+    "nightStats": "إحصائيات الليلة",
+    "postWhatsApp": "📤 انشر على واتساب",
+    "copyText": "نسخ النص",
+    "copied": "تم النسخ!",
+    "pointsKey": "فوز {win} · فوز بالوقت الإضافي {ot} · تعادل / ركلات {draw} · خسارة {loss}"
+  },
+  "summary": {
+    "champions": "الأبطال",
+    "pts": "{count} نقاط",
+    "table": "الترتيب",
+    "record": "{w}ف {d}ت {l}خ",
+    "topScorer": "الهداف",
+    "topAssister": "صانع الأهداف",
+    "factRun": "{team} فاز {count} مرات متتالية",
+    "factBiggest": "أكبر فوز: {winner} على {loser} بفارق {margin}",
+    "factGolden": "{count} أهداف ذهبية الليلة",
+    "seasonTable": "ترتيب الموسم",
+    "signOff": "نراكم الأسبوع القادم 👋"
   }
 }

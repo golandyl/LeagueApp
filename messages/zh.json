@@ -116,7 +116,8 @@
     "emptyMatchdaySignupCta": "报名下一个比赛日",
     "emptyMatchdayStatsCta": "查看统计和积分榜",
     "accessCodeShare": "WhatsApp",
-    "accessCodeShareMessage": "⚽ 今天的比赛访问码：*{code}*\n在网站上打开比赛并输入它来记录比分。"
+    "accessCodeShareMessage": "⚽ 今天的比赛访问码：*{code}*\n在网站上打开比赛并输入它来记录比分。",
+    "archiveNightStats": "当晚统计"
   },
   "teams": {
     "avgRating": "均",
@@ -222,7 +223,13 @@
     "confirmAndStart": "确认并开始"
   },
   "settings": {
-    "title": "联赛设置"
+    "title": "联赛设置",
+    "points": "积分",
+    "pointsHint": "点球大战算平局——胜者只是留在场上。",
+    "pointsWin": "胜",
+    "pointsOtWin": "加时胜",
+    "pointsDraw": "平 / 点球",
+    "pointsLoss": "负"
   },
   "admin": {
     "tabAdmin": "管理",
@@ -296,7 +303,9 @@
     "accessCodeUnlock": "解锁",
     "accessCodeInvalid": "访问码错误或已失效。",
     "saveFailed": "保存失败——请检查网络后重试。",
-    "finishNow": "立即结束比赛"
+    "finishNow": "立即结束比赛",
+    "removeGoal": "删除进球",
+    "removeGoalConfirm": "删除？"
   },
   "editMatch": {
     "title": "编辑比赛结果",
@@ -564,5 +573,52 @@
     "myRanking": "我的排名",
     "onlyYou": "只有你能看到",
     "tapToChange": "点击任何人即可修改评分。"
+  },
+  "stats": {
+    "season": "赛季",
+    "lastNight": "最近一晚",
+    "seasonHint": "所有比赛之夜的总和。",
+    "leaderGoals": "最佳射手",
+    "leaderAssists": "助攻王",
+    "leaderWins": "胜场最多",
+    "sort_goals": "进球",
+    "sort_assists": "助攻",
+    "sort_ga": "进+助",
+    "sort_w": "胜场",
+    "sort_winPct": "胜率",
+    "sort_nights": "出勤",
+    "colPlayer": "球员",
+    "col_gp": "场",
+    "col_w": "胜",
+    "col_goals": "进",
+    "col_assists": "助",
+    "col_ga": "进+助",
+    "col_winPct": "胜率",
+    "col_nights": "出勤",
+    "notEnough": "{count} 名球员暂未排名（至少 {min}）",
+    "noStats": "首个比赛之夜结束后显示统计 🏁",
+    "noGoalsHint": "比赛中记录进球者即可显示",
+    "showAll": "显示全部（{count}）",
+    "showLess": "收起",
+    "tiedWith": "+{count}",
+    "highlights": "精彩时刻",
+    "nightStats": "当晚统计",
+    "postWhatsApp": "📤 发布到 WhatsApp",
+    "copyText": "复制文本",
+    "copied": "已复制！",
+    "pointsKey": "胜 {win} · 加时胜 {ot} · 平 / 点球 {draw} · 负 {loss}"
+  },
+  "summary": {
+    "champions": "冠军",
+    "pts": "{count} 分",
+    "table": "积分榜",
+    "record": "{w}胜 {d}平 {l}负",
+    "topScorer": "最佳射手",
+    "topAssister": "助攻王",
+    "factRun": "{team} 连胜 {count} 场",
+    "factBiggest": "最大比分胜利：{winner} 净胜 {loser} {margin} 球",
+    "factGolden": "今晚 {count} 个金球",
+    "seasonTable": "赛季积分榜",
+    "signOff": "下周见 👋"
   }
 }

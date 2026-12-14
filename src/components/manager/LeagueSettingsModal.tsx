@@ -27,6 +27,10 @@ export function LeagueSettingsModal({ league }: Props) {
     league.overtime_type ?? 'CLASSIC',
   )
   const [winScore,     setWinScore]     = useState<number | ''>(league.win_score ?? '')
+  const [ptsWin,       setPtsWin]       = useState(league.points_regular_win)
+  const [ptsOtWin,     setPtsOtWin]     = useState(league.points_ot_win)
+  const [ptsDraw,      setPtsDraw]      = useState(league.points_draw)
+  const [ptsLoss,      setPtsLoss]      = useState(league.points_loss)
   const [status,       setStatus]       = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const [errorMsg,     setErrorMsg]     = useState<string | null>(null)
 
@@ -57,6 +61,10 @@ export function LeagueSettingsModal({ league }: Props) {
         overtime_length_minutes: otMin,
         overtime_type:           overtimeType,
         win_score:               winScore === '' ? null : Number(winScore),
+        points_regular_win:      ptsWin,
+        points_ot_win:           ptsOtWin,
+        points_draw:             ptsDraw,
+        points_loss:             ptsLoss,
       })
       .eq('id', league.id)
 
@@ -195,6 +203,28 @@ export function LeagueSettingsModal({ league }: Props) {
                   min={1}
                   className={inputCls}
                 />
+              </Field>
+
+              <Field label={t('points')} hint={t('pointsHint')}>
+                <div className="grid grid-cols-4 gap-2">
+                  {([
+                    [t('pointsWin'),   ptsWin,   setPtsWin],
+                    [t('pointsOtWin'), ptsOtWin, setPtsOtWin],
+                    [t('pointsDraw'),  ptsDraw,  setPtsDraw],
+                    [t('pointsLoss'),  ptsLoss,  setPtsLoss],
+                  ] as const).map(([label, value, set]) => (
+                    <div key={label} className="space-y-1">
+                      <p className="truncate text-center text-[11px] font-semibold text-zinc-400">{label}</p>
+                      <input
+                        type="number"
+                        value={value}
+                        onChange={e => set(Number(e.target.value))}
+                        min={0} max={10} required
+                        className="w-full rounded-lg bg-zinc-800 px-2 py-3 text-center text-base font-bold text-white outline-none focus:ring-2 focus:ring-emerald-500"
+                      />
+                    </div>
+                  ))}
+                </div>
               </Field>
 
               {errorMsg && (

@@ -116,7 +116,8 @@
     "emptyMatchdaySignupCta": "Inscríbete en la próxima jornada",
     "emptyMatchdayStatsCta": "Ver estadísticas y tabla",
     "accessCodeShare": "WhatsApp",
-    "accessCodeShareMessage": "⚽ Código de acceso de hoy: *{code}*\nAbre un partido en la web e introdúcelo para llevar el marcador."
+    "accessCodeShareMessage": "⚽ Código de acceso de hoy: *{code}*\nAbre un partido en la web e introdúcelo para llevar el marcador.",
+    "archiveNightStats": "Estadísticas de la noche"
   },
   "teams": {
     "avgRating": "Med",
@@ -222,7 +223,13 @@
     "confirmAndStart": "Confirmar e iniciar"
   },
   "settings": {
-    "title": "Configuración de la liga"
+    "title": "Configuración de la liga",
+    "points": "Puntos",
+    "pointsHint": "Una tanda de penaltis cuenta como empate: el ganador solo se queda en la cancha.",
+    "pointsWin": "Victoria",
+    "pointsOtWin": "Victoria en prórroga",
+    "pointsDraw": "Empate / penaltis",
+    "pointsLoss": "Derrota"
   },
   "admin": {
     "tabAdmin": "Admin",
@@ -296,7 +303,9 @@
     "accessCodeUnlock": "Desbloquear",
     "accessCodeInvalid": "Código de acceso incorrecto o caducado.",
     "saveFailed": "No se pudo guardar — revisa tu conexión e inténtalo de nuevo.",
-    "finishNow": "Terminar el partido ahora"
+    "finishNow": "Terminar el partido ahora",
+    "removeGoal": "Quitar gol",
+    "removeGoalConfirm": "¿Quitar?"
   },
   "editMatch": {
     "title": "Editar resultado del partido",
@@ -564,5 +573,52 @@
     "myRanking": "Mi ranking",
     "onlyYou": "Solo tú lo ves",
     "tapToChange": "Toca a cualquiera para cambiar su nota."
+  },
+  "stats": {
+    "season": "Temporada",
+    "lastNight": "Última noche",
+    "seasonHint": "Todas las noches sumadas.",
+    "leaderGoals": "Máximo goleador",
+    "leaderAssists": "Máximo asistente",
+    "leaderWins": "Más victorias",
+    "sort_goals": "Goles",
+    "sort_assists": "Asistencias",
+    "sort_ga": "G+A",
+    "sort_w": "Victorias",
+    "sort_winPct": "% victorias",
+    "sort_nights": "Noches",
+    "colPlayer": "Jugador",
+    "col_gp": "PJ",
+    "col_w": "G",
+    "col_goals": "Gol",
+    "col_assists": "A",
+    "col_ga": "G+A",
+    "col_winPct": "%V",
+    "col_nights": "Noches",
+    "notEnough": "{count} jugadores aún sin clasificar (mín. {min})",
+    "noStats": "Las estadísticas aparecen tras la primera noche terminada 🏁",
+    "noGoalsHint": "Registra los goleadores durante los partidos",
+    "showAll": "Ver todos ({count})",
+    "showLess": "Ver menos",
+    "tiedWith": "+{count}",
+    "highlights": "Destacados",
+    "nightStats": "Estadísticas de la noche",
+    "postWhatsApp": "📤 Publicar en WhatsApp",
+    "copyText": "Copiar texto",
+    "copied": "¡Copiado!",
+    "pointsKey": "Victoria {win} · En prórroga {ot} · Empate / penaltis {draw} · Derrota {loss}"
+  },
+  "summary": {
+    "champions": "Campeones",
+    "pts": "{count} pts",
+    "table": "Tabla",
+    "record": "{w}G {d}E {l}P",
+    "topScorer": "Máximo goleador",
+    "topAssister": "Máximo asistente",
+    "factRun": "{team} ganó {count} seguidos",
+    "factBiggest": "Mayor victoria: {winner} a {loser} por {margin}",
+    "factGolden": "{count, plural, one {# gol de oro} other {# goles de oro}} esta noche",
+    "seasonTable": "Tabla de la temporada",
+    "signOff": "¡Nos vemos la próxima semana! 👋"
   }
 }

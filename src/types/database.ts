@@ -657,6 +657,18 @@ export type Database = {
           uses_community: boolean
         }[]
       }
+      remove_live_goal: {
+        Args: { p_goal_id: string }
+        Returns: { home_score: number; away_score: number }[]
+      }
+      league_player_stats: {
+        Args: { p_league_id: string; p_tournament_id?: string }
+        Returns: {
+          player_id: string; full_name: string; photo_url: string | null
+          gp: number; w: number; d: number; l: number
+          goals: number; assists: number; nights: number
+        }[]
+      }
     }
     Enums: {
       draft_status: "pending" | "active" | "completed"
