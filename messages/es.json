@@ -117,7 +117,8 @@
     "emptyMatchdayStatsCta": "Ver estadísticas y tabla",
     "accessCodeShare": "WhatsApp",
     "accessCodeShareMessage": "⚽ Código de acceso de hoy: *{code}*\nAbre un partido en la web e introdúcelo para llevar el marcador.",
-    "archiveNightStats": "Estadísticas de la noche"
+    "archiveNightStats": "Estadísticas de la noche",
+    "goalsMismatch": "{logged} goles registrados pero el marcador tiene {score}"
   },
   "teams": {
     "avgRating": "Med",
@@ -595,7 +596,7 @@
     "col_ga": "G+A",
     "col_winPct": "%V",
     "col_nights": "Noches",
-    "notEnough": "{count} jugadores aún sin clasificar (mín. {min})",
+    "notEnough": "{count} jugadores jugaron menos de {min} partidos y no entran en el % de victorias",
     "noStats": "Las estadísticas aparecen tras la primera noche terminada 🏁",
     "noGoalsHint": "Registra los goleadores durante los partidos",
     "showAll": "Ver todos ({count})",
@@ -606,7 +607,8 @@
     "postWhatsApp": "📤 Publicar en WhatsApp",
     "copyText": "Copiar texto",
     "copied": "¡Copiado!",
-    "pointsKey": "Victoria {win} · En prórroga {ot} · Empate / penaltis {draw} · Derrota {loss}"
+    "pointsKey": "Victoria {win} · En prórroga {ot} · Empate / penaltis {draw} · Derrota {loss}",
+    "leaderWinPct": "Mejor % victorias"
   },
   "summary": {
     "champions": "Campeones",
@@ -619,6 +621,45 @@
     "factBiggest": "Mayor victoria: {winner} a {loser} por {margin}",
     "factGolden": "{count, plural, one {# gol de oro} other {# goles de oro}} esta noche",
     "seasonTable": "Tabla de la temporada",
-    "signOff": "¡Nos vemos la próxima semana! 👋"
+    "signOff": "¡Nos vemos la próxima semana! 👋",
+    "goldenGoalBy": "Gol de oro: {names}",
+    "braceBy": "Doblete: {names}"
+  },
+  "recap": {
+    "title": "Resumen de {period}",
+    "totals": "{nights, plural, one {# noche} other {# noches}} · {goals} goles",
+    "bestWinPct": "Mejor % de victorias",
+    "mostNights": "Más noches",
+    "nightsCount": "{count, plural, one {# noche} other {# noches}}",
+    "monthlyRecap": "Resumen mensual",
+    "yearlyRecap": "Resumen anual",
+    "bigLine": "{nights, plural, one {# noche} other {# noches}} · {games} partidos · {goals} goles · {golden} goles de oro",
+    "ggKing": "Rey del gol de oro: {name} ({count})",
+    "bestNightLine": "Mejor noche: {name} con {count} goles",
+    "kingLine": "Rey de la pista: {count} seguidos ({players})",
+    "duoLine": "Mejores compañeros: {a} + {b} ({pct}%)",
+    "ironLine": "Todas las noches: {names}"
+  },
+  "fun": {
+    "games": "Partidos",
+    "goals": "Goles",
+    "perGame": "Goles/partido",
+    "goldenGoals": "Goles de oro",
+    "shootouts": "Tandas de penaltis",
+    "cleanSheets": "Porterías a cero",
+    "awardsTitle": "Premios y récords",
+    "goldenGoalKing": "Rey del gol de oro",
+    "braces": "Dobletes",
+    "bracesHint": "Marcó los dos goles del partido",
+    "bestNight": "Mejor noche",
+    "goalsN": "{count, plural, one {# gol} other {# goles}}",
+    "kingOfHill": "Rey de la pista",
+    "kingOfHillLine": "{count} partidos seguidos en cancha · {date}",
+    "assistDuos": "Mejor dúo de asistencias",
+    "teammates": "Mejores compañeros",
+    "teammatesHint": "% de victorias juntos, mín. {min} partidos",
+    "ironMan": "Hombre de hierro",
+    "everyNight": "{count, plural, one {Jugó todas las noches} other {# jugaron todas las noches}}",
+    "nightsInRow": "{count} noches seguidas"
   }
 }

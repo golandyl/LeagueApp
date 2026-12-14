@@ -117,7 +117,8 @@
     "emptyMatchdayStatsCta": "الإحصائيات والترتيب",
     "accessCodeShare": "واتساب",
     "accessCodeShareMessage": "⚽ رمز الوصول لمباريات اليوم: *{code}*\nافتح مباراة في الموقع وأدخله لإدارة النتيجة.",
-    "archiveNightStats": "إحصائيات الليلة"
+    "archiveNightStats": "إحصائيات الليلة",
+    "goalsMismatch": "تم تسجيل {logged} أهداف لكن النتيجة {score}"
   },
   "teams": {
     "avgRating": "متوسط",
@@ -595,7 +596,7 @@
     "col_ga": "أ+ت",
     "col_winPct": "% فوز",
     "col_nights": "ليالٍ",
-    "notEnough": "{count} لاعبين غير مصنفين بعد (الحد الأدنى {min})",
+    "notEnough": "{count} لاعبين لعبوا أقل من {min} مباريات، لذا ليسوا في ترتيب نسبة الفوز",
     "noStats": "تظهر الإحصائيات بعد أول ليلة منتهية 🏁",
     "noGoalsHint": "سجّل الهدافين أثناء المباريات",
     "showAll": "عرض الكل ({count})",
@@ -606,7 +607,8 @@
     "postWhatsApp": "📤 انشر على واتساب",
     "copyText": "نسخ النص",
     "copied": "تم النسخ!",
-    "pointsKey": "فوز {win} · فوز بالوقت الإضافي {ot} · تعادل / ركلات {draw} · خسارة {loss}"
+    "pointsKey": "فوز {win} · فوز بالوقت الإضافي {ot} · تعادل / ركلات {draw} · خسارة {loss}",
+    "leaderWinPct": "أعلى نسبة فوز"
   },
   "summary": {
     "champions": "الأبطال",
@@ -619,6 +621,45 @@
     "factBiggest": "أكبر فوز: {winner} على {loser} بفارق {margin}",
     "factGolden": "{count} أهداف ذهبية الليلة",
     "seasonTable": "ترتيب الموسم",
-    "signOff": "نراكم الأسبوع القادم 👋"
+    "signOff": "نراكم الأسبوع القادم 👋",
+    "goldenGoalBy": "هدف ذهبي: {names}",
+    "braceBy": "ثنائية: {names}"
+  },
+  "recap": {
+    "title": "ملخص {period}",
+    "totals": "{nights} ليالٍ · {goals} أهداف",
+    "bestWinPct": "أعلى نسبة فوز",
+    "mostNights": "الأكثر حضورًا",
+    "nightsCount": "{count} ليالٍ",
+    "monthlyRecap": "ملخص شهري",
+    "yearlyRecap": "ملخص سنوي",
+    "bigLine": "{nights} ليالٍ · {games} مباريات · {goals} أهداف · {golden} أهداف ذهبية",
+    "ggKing": "ملك الهدف الذهبي: {name} ({count})",
+    "bestNightLine": "أفضل ليلة: {name} بـ {count} أهداف",
+    "kingLine": "ملك الملعب: {count} متتالية ({players})",
+    "duoLine": "أفضل زملاء: {a} + {b} ({pct}%)",
+    "ironLine": "كل الليالي: {names}"
+  },
+  "fun": {
+    "games": "مباريات",
+    "goals": "أهداف",
+    "perGame": "أهداف/مباراة",
+    "goldenGoals": "أهداف ذهبية",
+    "shootouts": "ركلات ترجيح",
+    "cleanSheets": "شباك نظيفة",
+    "awardsTitle": "جوائز وأرقام قياسية",
+    "goldenGoalKing": "ملك الهدف الذهبي",
+    "braces": "ثنائيات",
+    "bracesHint": "سجل هدفي المباراة",
+    "bestNight": "أفضل ليلة",
+    "goalsN": "{count} أهداف",
+    "kingOfHill": "ملك الملعب",
+    "kingOfHillLine": "{count} مباريات متتالية في الملعب · {date}",
+    "assistDuos": "أفضل ثنائي صناعة",
+    "teammates": "أفضل زملاء",
+    "teammatesHint": "نسبة الفوز معًا، {min} مباريات على الأقل",
+    "ironMan": "الرجل الحديدي",
+    "everyNight": "{count} حضروا كل الليالي",
+    "nightsInRow": "{count} ليالٍ متتالية"
   }
 }

@@ -1,17 +1,19 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useRouter } from '@/i18n/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { TeamsPanel } from './TeamsPanel'
 import { NightStats } from '@/components/stats/NightStats'
+import { PeriodRecap } from '@/components/stats/PeriodRecap'
 import type { Tables } from '@/types/database'
 
 type Tournament = Tables<'tournaments'>
 type Team       = Tables<'teams'>
 type Match      = Tables<'matches'>
 type Player     = Tables<'players'>
+type MatchEvent = Tables<'match_events'>
 
 interface TournamentWithCount extends Tournament {
   teamCount: number
@@ -21,6 +23,7 @@ interface ArchiveDetails {
   teams:       Team[]
   teamPlayers: { player_id: string; team_id: string }[]
   matches:     Match[]
+  events:      MatchEvent[]
 }
 
 interface Props {
@@ -86,16 +89,112 @@ export function HistoryPanel({ leagueId, players }: Props) {
       {tournaments.length === 0 ? (
         <p className="py-8 text-center text-sm text-slate-500">{t('noHistory')}</p>
       ) : (
-        tournaments.map(tour => (
-          <ArchiveCard
-            key={tour.id}
-            tournament={tour}
-            players={players}
-            onDeleted={() => setTournaments(prev => prev.filter(t => t.id !== tour.id))}
-          />
+        groupByYearMonth(tournaments).map((y, yi) => (
+          <PeriodGroup
+            key={y.year}
+            level="year"
+            leagueId={leagueId}
+            from={new Date(y.year, 0, 1)}
+            to={new Date(y.year + 1, 0, 1)}
+            nights={y.months.reduce((n, m) => n + m.tournaments.length, 0)}
+            defaultOpen={yi === 0}
+          >
+            {y.months.map((m, mi) => (
+              <PeriodGroup
+                key={m.month}
+                level="month"
+                leagueId={leagueId}
+                from={new Date(y.year, m.month, 1)}
+                to={new Date(y.year, m.month + 1, 1)}
+                nights={m.tournaments.length}
+                defaultOpen={yi === 0 && mi === 0}
+              >
+                {m.tournaments.map(tour => (
+                  <ArchiveCard
+                    key={tour.id}
+                    tournament={tour}
+                    players={players}
+                    onDeleted={() => setTournaments(prev => prev.filter(t => t.id !== tour.id))}
+                  />
+                ))}
+              </PeriodGroup>
+            ))}
+          </PeriodGroup>
         ))
       )}
     </div>
+  )
+}
+
+// Newest first: years, then months, then nights (the list is already sorted
+// newest first). Months are 0-based, in the viewer's time zone.
+function groupByYearMonth(tours: TournamentWithCount[]) {
+  const years: { year: number; months: { month: number; tournaments: TournamentWithCount[] }[] }[] = []
+  for (const tour of tours) {
+    const d = new Date(tour.created_at)
+    const year = d.getFullYear(), month = d.getMonth()
+    let y = years.find(g => g.year === year)
+    if (!y) { y = { year, months: [] }; years.push(y) }
+    let m = y.months.find(g => g.month === month)
+    if (!m) { m = { month, tournaments: [] }; y.months.push(m) }
+    m.tournaments.push(tour)
+  }
+  return years
+}
+
+// A collapsible year or month with a recap button.
+function PeriodGroup({
+  level, leagueId, from, to, nights, defaultOpen, children,
+}: {
+  level:       'year' | 'month'
+  leagueId:    string
+  from:        Date
+  to:          Date
+  nights:      number
+  defaultOpen: boolean
+  children:    React.ReactNode
+}) {
+  const t      = useTranslations('recap')
+  const locale = useLocale()
+  const [open,      setOpen]      = useState(defaultOpen)
+  const [showRecap, setShowRecap] = useState(false)
+
+  const label = level === 'year'
+    ? String(from.getFullYear())
+    : new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(from)
+
+  return (
+    <section className={level === 'year' ? 'space-y-3' : 'space-y-2.5 ps-1'}>
+      <div className="flex items-center gap-2">
+        <button
+          onClick={() => setOpen(o => !o)}
+          aria-expanded={open}
+          className="flex min-w-0 flex-1 items-center gap-2 text-start"
+        >
+          <span className={`text-xs text-slate-500 transition-transform ${open ? 'rotate-90' : 'rtl:rotate-180'}`}>›</span>
+          <span className={level === 'year'
+            ? 'text-xl font-black text-white'
+            : 'text-sm font-black text-slate-200'}>
+            {label}
+          </span>
+          <span className="text-xs text-slate-500">· {t('nightsCount', { count: nights })}</span>
+        </button>
+        <button
+          onClick={() => { setShowRecap(r => !r); setOpen(true) }}
+          className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
+            showRecap ? 'bg-amber-500 text-zinc-950' : 'bg-slate-700 text-slate-200 hover:bg-slate-600'
+          }`}
+        >
+          📊 {level === 'year' ? t('yearlyRecap') : t('monthlyRecap')}
+        </button>
+      </div>
+
+      {showRecap && (
+        <PeriodRecap leagueId={leagueId} from={from} to={to} periodLabel={label} nights={nights} />
+      )}
+
+      {open && <div className="space-y-3">{children}</div>}
+    </section>
   )
 }
 
@@ -142,7 +241,11 @@ function ArchiveCard({
       setError(t('archiveLoadError'))
       return
     }
-    setDetails({ teams, teamPlayers: tp ?? [], matches: matches ?? [] })
+    const matchIds = (matches ?? []).map(m => m.id)
+    const { data: events } = matchIds.length > 0
+      ? await supabase.from('match_events').select('*').in('match_id', matchIds).order('minute')
+      : { data: [] as MatchEvent[] }
+    setDetails({ teams, teamPlayers: tp ?? [], matches: matches ?? [], events: events ?? [] })
   }
 
   async function handleDelete() {
@@ -225,7 +328,7 @@ function ArchiveCard({
                 <h3 className="text-xs font-black uppercase tracking-widest text-slate-400">
                   {t('archiveMatchResults')}
                 </h3>
-                <ArchiveMatchList matches={details.matches} teams={details.teams} />
+                <ArchiveMatchList matches={details.matches} teams={details.teams} events={details.events} players={players} />
               </section>
 
               {/* ── Delete tournament ──────────────────────────────────────── */}
@@ -273,9 +376,20 @@ function ArchiveCard({
   )
 }
 
-function ArchiveMatchList({ matches, teams }: { matches: Match[]; teams: Team[] }) {
-  const t = useTranslations('dashboard')
-  const teamsMap = new Map(teams.map(t => [t.id, t]))
+function ArchiveMatchList({
+  matches, teams, events, players,
+}: {
+  matches: Match[]
+  teams:   Team[]
+  events:  MatchEvent[]
+  players: Player[]
+}) {
+  const t  = useTranslations('dashboard')
+  const tM = useTranslations('match')
+  const [openId, setOpenId] = useState<string | null>(null)
+  const teamsMap   = new Map(teams.map(t => [t.id, t]))
+  const playerName = (id: string | null) =>
+    id ? (players.find(p => p.id === id)?.full_name ?? '?') : null
 
   if (matches.length === 0) {
     return <p className="py-4 text-center text-sm text-slate-500">{t('noMatches')}</p>
@@ -283,23 +397,86 @@ function ArchiveMatchList({ matches, teams }: { matches: Match[]; teams: Team[] 
 
   return (
     <div className="space-y-1.5">
-      {matches.map(m => {
+      {matches.map((m, i) => {
         const home = teamsMap.get(m.home_team_id)
         const away = teamsMap.get(m.away_team_id)
+        const open = openId === m.id
+        const mine = events.filter(e => e.match_id === m.id)
+        const goals = mine.filter(e => e.event_type === 'goal')
+        // Assists are stored as separate rows; pair each with its goal by team + minute.
+        const assists = mine.filter(e => e.event_type === 'assist')
+        const used = new Set<string>()
+        const rows = goals.map(g => {
+          const a = assists.find(x => !used.has(x.id) && x.team_id === g.team_id && x.minute === g.minute)
+          if (a) used.add(a.id)
+          return { goal: g, assistId: a?.player_id ?? null }
+        })
+        // A penalties win is stored as the drawn score +1, so take that off.
+        const expectedGoals = m.home_score == null || m.away_score == null ? null
+          : m.home_score + m.away_score - (m.victory_condition === 'PENALTIES' ? 1 : 0)
+        const vc =
+          m.victory_condition === 'OVERTIME'  ? tM('afterExtraTime') :
+          m.victory_condition === 'PENALTIES' ? tM('wonOnPenalties') : null
+
         return (
-          <div
-            key={m.id}
-            className="flex items-center gap-2 rounded-xl bg-slate-700/50 px-3 py-2.5"
-          >
-            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-white">
-              {home?.name ?? t('unknown')}
-            </span>
-            <span className="shrink-0 text-sm font-black tabular-nums text-white">
-              {m.home_score ?? '–'}{' '}–{' '}{m.away_score ?? '–'}
-            </span>
-            <span className="min-w-0 flex-1 truncate text-end text-sm font-semibold text-white">
-              {away?.name ?? t('unknown')}
-            </span>
+          <div key={m.id} className="overflow-hidden rounded-xl bg-slate-700/50">
+            <button
+              onClick={() => setOpenId(open ? null : m.id)}
+              aria-expanded={open}
+              className="flex w-full items-center gap-2 px-3 py-2.5 text-start hover:bg-slate-700/80"
+            >
+              <span className="w-5 shrink-0 text-[10px] font-bold text-slate-500">{i + 1}</span>
+              <span className="min-w-0 flex-1 truncate text-sm font-semibold text-white">
+                {home?.name ?? t('unknown')}
+              </span>
+              <span className="shrink-0 text-sm font-black tabular-nums text-white" dir="ltr">
+                {m.home_score ?? '–'} – {m.away_score ?? '–'}
+              </span>
+              <span className="min-w-0 flex-1 truncate text-end text-sm font-semibold text-white">
+                {away?.name ?? t('unknown')}
+              </span>
+              <span className={`shrink-0 text-xs text-slate-500 transition-transform ${open ? 'rotate-90' : 'rtl:rotate-180'}`}>›</span>
+            </button>
+
+            {open && (
+              <div className="space-y-1.5 border-t border-slate-600/50 px-3 py-2.5">
+                {vc && <p className="text-[11px] font-bold text-amber-400">{vc}</p>}
+                {expectedGoals !== null && expectedGoals !== rows.length && (
+                  <p className="text-[11px] font-bold text-rose-400">
+                    ⚠️ {t('goalsMismatch', { logged: rows.length, score: expectedGoals })}
+                  </p>
+                )}
+                {rows.length === 0 ? (
+                  <p className="text-xs italic text-slate-500">{tM('noGoals')}</p>
+                ) : (
+                  <ul className="space-y-1.5">
+                    {rows.map(({ goal: g, assistId }) => {
+                      const team = teamsMap.get(g.team_id)
+                      const isOwn = g.description === 'own_goal'
+                      const scorer = isOwn
+                        ? `OG (${team?.name ?? ''})`
+                        : (playerName(g.player_id) ?? `? (${team?.name ?? ''})`)
+                      return (
+                        <li key={g.id} className="flex items-center gap-2 text-sm">
+                          <span className="w-7 shrink-0 font-black tabular-nums text-amber-400">{g.minute}&apos;</span>
+                          {team?.color && (
+                            <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: team.color }} />
+                          )}
+                          <span className={`min-w-0 flex-1 truncate font-semibold ${
+                            !isOwn && !g.player_id ? 'text-rose-300' : 'text-white'
+                          }`}>
+                            ⚽ {scorer}
+                          </span>
+                          {assistId && (
+                            <span className="shrink-0 truncate text-xs text-slate-300">🎯 {playerName(assistId)}</span>
+                          )}
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+              </div>
+            )}
           </div>
         )
       })}

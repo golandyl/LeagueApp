@@ -117,7 +117,8 @@
     "emptyMatchdayStatsCta": "查看统计和积分榜",
     "accessCodeShare": "WhatsApp",
     "accessCodeShareMessage": "⚽ 今天的比赛访问码：*{code}*\n在网站上打开比赛并输入它来记录比分。",
-    "archiveNightStats": "当晚统计"
+    "archiveNightStats": "当晚统计",
+    "goalsMismatch": "记录了 {logged} 个进球，但比分是 {score} 个"
   },
   "teams": {
     "avgRating": "均",
@@ -595,7 +596,7 @@
     "col_ga": "进+助",
     "col_winPct": "胜率",
     "col_nights": "出勤",
-    "notEnough": "{count} 名球员暂未排名（至少 {min}）",
+    "notEnough": "{count} 名球员少于 {min} 场，不参与胜率排名",
     "noStats": "首个比赛之夜结束后显示统计 🏁",
     "noGoalsHint": "比赛中记录进球者即可显示",
     "showAll": "显示全部（{count}）",
@@ -606,7 +607,8 @@
     "postWhatsApp": "📤 发布到 WhatsApp",
     "copyText": "复制文本",
     "copied": "已复制！",
-    "pointsKey": "胜 {win} · 加时胜 {ot} · 平 / 点球 {draw} · 负 {loss}"
+    "pointsKey": "胜 {win} · 加时胜 {ot} · 平 / 点球 {draw} · 负 {loss}",
+    "leaderWinPct": "最高胜率"
   },
   "summary": {
     "champions": "冠军",
@@ -619,6 +621,45 @@
     "factBiggest": "最大比分胜利：{winner} 净胜 {loser} {margin} 球",
     "factGolden": "今晚 {count} 个金球",
     "seasonTable": "赛季积分榜",
-    "signOff": "下周见 👋"
+    "signOff": "下周见 👋",
+    "goldenGoalBy": "金球：{names}",
+    "braceBy": "梅开二度：{names}"
+  },
+  "recap": {
+    "title": "{period} 总结",
+    "totals": "{nights} 晚 · {goals} 球",
+    "bestWinPct": "最高胜率",
+    "mostNights": "出勤最多",
+    "nightsCount": "{count} 晚",
+    "monthlyRecap": "月度总结",
+    "yearlyRecap": "年度总结",
+    "bigLine": "{nights} 晚 · {games} 场 · {goals} 球 · {golden} 金球",
+    "ggKing": "金球王：{name}（{count}）",
+    "bestNightLine": "单晚最佳：{name} 进 {count} 球",
+    "kingLine": "擂台王：连续 {count} 场（{players}）",
+    "duoLine": "最佳搭档：{a} + {b}（{pct}%）",
+    "ironLine": "全勤：{names}"
+  },
+  "fun": {
+    "games": "比赛",
+    "goals": "进球",
+    "perGame": "场均进球",
+    "goldenGoals": "金球",
+    "shootouts": "点球大战",
+    "cleanSheets": "零封",
+    "awardsTitle": "奖项与纪录",
+    "goldenGoalKing": "金球王",
+    "braces": "梅开二度",
+    "bracesHint": "包办一场比赛的两个进球",
+    "bestNight": "单晚最佳",
+    "goalsN": "{count} 球",
+    "kingOfHill": "擂台王",
+    "kingOfHillLine": "连续 {count} 场在场上 · {date}",
+    "assistDuos": "最佳助攻组合",
+    "teammates": "最佳搭档",
+    "teammatesHint": "一起的胜率，至少 {min} 场",
+    "ironMan": "铁人",
+    "everyNight": "{count} 人全勤",
+    "nightsInRow": "连续 {count} 晚"
   }
 }

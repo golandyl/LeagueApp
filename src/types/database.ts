@@ -662,7 +662,7 @@ export type Database = {
         Returns: { home_score: number; away_score: number }[]
       }
       league_player_stats: {
-        Args: { p_league_id: string; p_tournament_id?: string }
+        Args: { p_league_id: string; p_tournament_id?: string; p_from?: string; p_to?: string }
         Returns: {
           player_id: string; full_name: string; photo_url: string | null
           gp: number; w: number; d: number; l: number

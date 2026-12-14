@@ -117,7 +117,8 @@
     "emptyMatchdayStatsCta": "Статистика и таблица",
     "accessCodeShare": "WhatsApp",
     "accessCodeShareMessage": "⚽ Код доступа на сегодня: *{code}*\nОткрой игру на сайте и введи его, чтобы вести счёт.",
-    "archiveNightStats": "Статистика вечера"
+    "archiveNightStats": "Статистика вечера",
+    "goalsMismatch": "Записано голов: {logged}, а в счёте {score}"
   },
   "teams": {
     "avgRating": "Ср.",
@@ -595,7 +596,7 @@
     "col_ga": "Г+П",
     "col_winPct": "%В",
     "col_nights": "Вечера",
-    "notEnough": "{count} игроков пока без рейтинга (мин. {min})",
+    "notEnough": "Игроков с менее чем {min} играми: {count} — они не в рейтинге % побед",
     "noStats": "Статистика появится после первого завершённого вечера 🏁",
     "noGoalsHint": "Отмечайте авторов голов во время игр",
     "showAll": "Показать всех ({count})",
@@ -606,7 +607,8 @@
     "postWhatsApp": "📤 Опубликовать в WhatsApp",
     "copyText": "Скопировать текст",
     "copied": "Скопировано!",
-    "pointsKey": "Победа {win} · В овертайме {ot} · Ничья / пенальти {draw} · Поражение {loss}"
+    "pointsKey": "Победа {win} · В овертайме {ot} · Ничья / пенальти {draw} · Поражение {loss}",
+    "leaderWinPct": "Лучший % побед"
   },
   "summary": {
     "champions": "Чемпионы",
@@ -619,6 +621,45 @@
     "factBiggest": "Крупнейшая победа: {winner} над {loser} с разницей {margin}",
     "factGolden": "Золотых голов сегодня: {count}",
     "seasonTable": "Таблица сезона",
-    "signOff": "До встречи на следующей неделе 👋"
+    "signOff": "До встречи на следующей неделе 👋",
+    "goldenGoalBy": "Золотой гол: {names}",
+    "braceBy": "Дубль: {names}"
+  },
+  "recap": {
+    "title": "Итоги: {period}",
+    "totals": "Вечеров: {nights} · голов: {goals}",
+    "bestWinPct": "Лучший % побед",
+    "mostNights": "Больше всего вечеров",
+    "nightsCount": "вечеров: {count}",
+    "monthlyRecap": "Итоги месяца",
+    "yearlyRecap": "Итоги года",
+    "bigLine": "Вечеров: {nights} · игр: {games} · голов: {goals} · золотых: {golden}",
+    "ggKing": "Король золотого гола: {name} ({count})",
+    "bestNightLine": "Лучший вечер: {name}, голов: {count}",
+    "kingLine": "Царь горы: {count} подряд ({players})",
+    "duoLine": "Лучшие партнёры: {a} + {b} ({pct}%)",
+    "ironLine": "Все вечера: {names}"
+  },
+  "fun": {
+    "games": "Игры",
+    "goals": "Голы",
+    "perGame": "Голов за игру",
+    "goldenGoals": "Золотые голы",
+    "shootouts": "Серии пенальти",
+    "cleanSheets": "Сухие матчи",
+    "awardsTitle": "Награды и рекорды",
+    "goldenGoalKing": "Король золотого гола",
+    "braces": "Дубли",
+    "bracesHint": "Забил оба гола в игре",
+    "bestNight": "Лучший вечер",
+    "goalsN": "голов: {count}",
+    "kingOfHill": "Царь горы",
+    "kingOfHillLine": "{count} игр подряд на поле · {date}",
+    "assistDuos": "Лучший дуэт",
+    "teammates": "Лучшие партнёры",
+    "teammatesHint": "% побед вместе, мин. {min} игр",
+    "ironMan": "Железный человек",
+    "everyNight": "Были на всех вечерах: {count}",
+    "nightsInRow": "{count} вечеров подряд"
   }
 }

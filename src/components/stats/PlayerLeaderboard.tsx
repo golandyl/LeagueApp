@@ -2,16 +2,15 @@
 
 import { useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { rankPlayers, type PlayerStat, type RankedPlayer, type StatKey } from '@/lib/stats'
+import { pct, rankPlayers, rankWinPct, type PlayerStat, type RankedPlayer, type StatKey } from '@/lib/stats'
 
 interface Props {
   stats: PlayerStat[]
-  // 'season' ranks Win% only for players with 3+ nights; 'night' needs 3+ games.
+  // 'season' (any multi-night period) also offers sorting by nights played.
   scope: 'season' | 'night'
 }
 
 const VISIBLE_ROWS = 15
-const MIN_FOR_RATE = 3
 
 // Columns always shown; the sorted stat gets its own column if it isn't one.
 const FIXED_COLS: StatKey[] = ['w', 'goals', 'assists']
@@ -22,25 +21,19 @@ export function PlayerLeaderboard({ stats, scope }: Props) {
   const [showAll, setShowAll] = useState(false)
 
   const sortKeys: StatKey[] = scope === 'season'
-    ? ['goals', 'assists', 'ga', 'w', 'winPct', 'nights']
-    : ['goals', 'assists', 'ga', 'w', 'winPct']
+    ? ['goals', 'assists', 'ga', 'winPct', 'nights']
+    : ['goals', 'assists', 'ga', 'winPct']
 
-  const qualifies = (s: PlayerStat) =>
-    scope === 'season' ? s.nights >= MIN_FOR_RATE : s.gp >= MIN_FOR_RATE
+  const winPct = useMemo(() => rankWinPct(stats), [stats])
 
   const { ranked, unranked } = useMemo(() => {
     if (sortKey !== 'winPct') return { ranked: rankPlayers(stats, sortKey), unranked: [] as PlayerStat[] }
-    return {
-      ranked:   rankPlayers(stats.filter(qualifies), 'winPct'),
-      unranked: stats.filter(s => !qualifies(s) && s.gp > 0),
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stats, sortKey, scope])
+    return { ranked: winPct.ranked, unranked: winPct.unranked }
+  }, [stats, sortKey, winPct])
 
   const leaders = useMemo(() => ({
     goals:   rankPlayers(stats, 'goals'),
     assists: rankPlayers(stats, 'assists'),
-    w:       rankPlayers(stats, 'w'),
   }), [stats])
 
   if (stats.length === 0) {
@@ -57,7 +50,7 @@ export function PlayerLeaderboard({ stats, scope }: Props) {
       <div className="grid grid-cols-3 gap-2">
         <LeaderCard icon="⚽" label={t('leaderGoals')}   top={leaders.goals} />
         <LeaderCard icon="🎯" label={t('leaderAssists')} top={leaders.assists} />
-        <LeaderCard icon="👑" label={t('leaderWins')}    top={leaders.w} />
+        <LeaderCard icon="👑" label={t('leaderWinPct')}  top={winPct.ranked} format={pct} />
       </div>
 
       {noGoalsLogged && (
@@ -118,7 +111,7 @@ export function PlayerLeaderboard({ stats, scope }: Props) {
 
       {unranked.length > 0 && (
         <p className="text-center text-xs text-zinc-500">
-          {t('notEnough', { count: unranked.length, min: MIN_FOR_RATE })}
+          {t('notEnough', { count: unranked.length, min: winPct.min })}
         </p>
       )}
     </div>
@@ -126,7 +119,7 @@ export function PlayerLeaderboard({ stats, scope }: Props) {
 }
 
 function formatValue(key: StatKey, r: RankedPlayer): string {
-  if (key === 'winPct') return `${Math.round(r.value * 100)}%`
+  if (key === 'winPct') return pct(r.value)
   return String(r.value)
 }
 
@@ -156,7 +149,9 @@ function Row({ r, sortKey, extraCol }: { r: RankedPlayer; sortKey: StatKey; extr
   )
 }
 
-function LeaderCard({ icon, label, top }: { icon: string; label: string; top: RankedPlayer[] }) {
+function LeaderCard({ icon, label, top, format = String }: {
+  icon: string; label: string; top: RankedPlayer[]; format?: (v: number) => string
+}) {
   const t = useTranslations('stats')
   const firsts = top.filter(r => r.rank === 1)
   const leader = firsts[0]
@@ -172,7 +167,7 @@ function LeaderCard({ icon, label, top }: { icon: string; label: string; top: Ra
               <span className="ms-1 text-xs font-bold text-zinc-500">{t('tiedWith', { count: firsts.length - 1 })}</span>
             )}
           </p>
-          <p className="text-lg font-black tabular-nums text-amber-400">{leader.value}</p>
+          <p className="text-lg font-black tabular-nums text-amber-400">{format(leader.value)}</p>
         </>
       ) : (
         <p className="mt-2 text-sm text-zinc-600">—</p>

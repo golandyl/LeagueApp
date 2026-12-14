@@ -117,7 +117,8 @@
     "emptyMatchdayStatsCta": "See stats & standings",
     "accessCodeShare": "WhatsApp",
     "accessCodeShareMessage": "⚽ Game access code for today: *{code}*\nOpen a game on the site and enter it to run the scoreboard.",
-    "archiveNightStats": "Night stats"
+    "archiveNightStats": "Night stats",
+    "goalsMismatch": "{logged} goals logged but the score has {score}"
   },
   "teams": {
     "avgRating": "Avg",
@@ -595,7 +596,7 @@
     "col_ga": "G+A",
     "col_winPct": "Win%",
     "col_nights": "Nights",
-    "notEnough": "{count, plural, one {# player} other {# players}} not ranked yet (min {min})",
+    "notEnough": "{count, plural, one {# player} other {# players}} played under {min} games, so not in the Win % ranking",
     "noStats": "Stats appear after the first finished night 🏁",
     "noGoalsHint": "Log scorers during games to fill this",
     "showAll": "Show all ({count})",
@@ -606,7 +607,8 @@
     "postWhatsApp": "📤 Post on WhatsApp",
     "copyText": "Copy text",
     "copied": "Copied!",
-    "pointsKey": "Win {win} · Extra-time win {ot} · Draw / penalties {draw} · Loss {loss}"
+    "pointsKey": "Win {win} · Extra-time win {ot} · Draw / penalties {draw} · Loss {loss}",
+    "leaderWinPct": "Best win %"
   },
   "summary": {
     "champions": "Champions",
@@ -619,6 +621,45 @@
     "factBiggest": "Biggest win: {winner} beat {loser} by {margin}",
     "factGolden": "{count, plural, one {# golden goal} other {# golden goals}} tonight",
     "seasonTable": "Season table",
-    "signOff": "See you next week 👋"
+    "signOff": "See you next week 👋",
+    "goldenGoalBy": "Golden goal: {names}",
+    "braceBy": "Brace: {names}"
+  },
+  "recap": {
+    "title": "{period} recap",
+    "totals": "{nights, plural, one {# night} other {# nights}} · {goals} goals",
+    "bestWinPct": "Best win %",
+    "mostNights": "Most nights",
+    "nightsCount": "{count, plural, one {# night} other {# nights}}",
+    "monthlyRecap": "Monthly recap",
+    "yearlyRecap": "Yearly recap",
+    "bigLine": "{nights, plural, one {# night} other {# nights}} · {games} games · {goals} goals · {golden} golden goals",
+    "ggKing": "Golden-goal king: {name} ({count})",
+    "bestNightLine": "Best night: {name} with {count} goals",
+    "kingLine": "King of the Hill: {count} in a row ({players})",
+    "duoLine": "Best teammates: {a} + {b} ({pct}%)",
+    "ironLine": "Every night: {names}"
+  },
+  "fun": {
+    "games": "Games",
+    "goals": "Goals",
+    "perGame": "Goals/game",
+    "goldenGoals": "Golden goals",
+    "shootouts": "Shootouts",
+    "cleanSheets": "Clean sheets",
+    "awardsTitle": "Awards & records",
+    "goldenGoalKing": "Golden-goal king",
+    "braces": "Braces",
+    "bracesHint": "Scored both goals in a game",
+    "bestNight": "Best single night",
+    "goalsN": "{count, plural, one {# goal} other {# goals}}",
+    "kingOfHill": "King of the Hill",
+    "kingOfHillLine": "{count} games in a row on the pitch · {date}",
+    "assistDuos": "Best assist duo",
+    "teammates": "Best teammates",
+    "teammatesHint": "Win % together, min {min} games",
+    "ironMan": "Iron man",
+    "everyNight": "{count, plural, one {Played every night} other {# played every night}}",
+    "nightsInRow": "{count} nights in a row"
   }
 }

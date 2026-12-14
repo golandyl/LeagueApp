@@ -139,7 +139,7 @@ export function NightSummaryBody({ night }: { night: NightData }) {
         </div>
       )}
 
-      {(f.longestRun || f.biggestWin || f.goldenGoals > 0) && (
+      {(f.longestRun || f.biggestWin || f.goldenGoals > 0 || night.fun.braces.length > 0) && (
         <ul className="space-y-1 rounded-xl bg-zinc-900 px-4 py-3 text-sm text-zinc-300">
           <li className="pb-1 text-[10px] font-bold uppercase tracking-wide text-zinc-500">{t('highlights')}</li>
           {f.longestRun && <li>🔥 {tSum('factRun', { team: f.longestRun.team.name, count: f.longestRun.count })}</li>}
@@ -147,6 +147,12 @@ export function NightSummaryBody({ night }: { night: NightData }) {
             <li>💥 {tSum('factBiggest', { winner: f.biggestWin.winner.name, loser: f.biggestWin.loser.name, margin: f.biggestWin.margin })}</li>
           )}
           {f.goldenGoals > 0 && <li>⚡ {tSum('factGolden', { count: f.goldenGoals })}</li>}
+          {night.fun.goldenGoalKing.length > 0 && (
+            <li>⚡ {tSum('goldenGoalBy', { names: night.fun.goldenGoalKing.map(r => r.name).join(', ') })}</li>
+          )}
+          {night.fun.braces.length > 0 && (
+            <li>✌️ {tSum('braceBy', { names: night.fun.braces.map(r => r.name).join(', ') })}</li>
+          )}
         </ul>
       )}
     </div>

@@ -117,7 +117,8 @@
     "emptyMatchdayStatsCta": "לסטטיסטיקות וטבלה",
     "accessCodeShare": "וואטסאפ",
     "accessCodeShareMessage": "⚽ קוד הגישה למשחקים היום: *{code}*\nפתחו משחק באתר והזינו אותו כדי לנהל את התוצאה.",
-    "archiveNightStats": "סטטיסטיקות הערב"
+    "archiveNightStats": "סטטיסטיקות הערב",
+    "goalsMismatch": "נרשמו {logged} שערים אבל בתוצאה יש {score}"
   },
   "teams": {
     "avgRating": "ממוצע",
@@ -595,7 +596,7 @@
     "col_ga": "ש+ב",
     "col_winPct": "% נ׳",
     "col_nights": "ערבים",
-    "notEnough": "{count, plural, one {שחקן אחד} other {# שחקנים}} עוד לא בדירוג (מינימום {min})",
+    "notEnough": "{count, plural, one {שחקן אחד} other {# שחקנים}} שיחקו פחות מ-{min} משחקים ולכן לא בדירוג אחוז הניצחונות",
     "noStats": "הנתונים יופיעו אחרי הערב הראשון שהסתיים 🏁",
     "noGoalsHint": "רשמו כובשים במהלך המשחקים כדי למלא את זה",
     "showAll": "הצג הכל ({count})",
@@ -606,7 +607,8 @@
     "postWhatsApp": "📤 פרסם בוואטסאפ",
     "copyText": "העתק טקסט",
     "copied": "הועתק!",
-    "pointsKey": "ניצחון {win} · ניצחון בהארכה {ot} · תיקו / פנדלים {draw} · הפסד {loss}"
+    "pointsKey": "ניצחון {win} · ניצחון בהארכה {ot} · תיקו / פנדלים {draw} · הפסד {loss}",
+    "leaderWinPct": "אחוז ניצחונות"
   },
   "summary": {
     "champions": "אלופי הערב",
@@ -619,6 +621,45 @@
     "factBiggest": "הניצחון הגדול: {winner} על {loser} בהפרש {margin}",
     "factGolden": "{count, plural, one {שער זהב אחד} other {# שערי זהב}} הערב",
     "seasonTable": "הטבלה העונתית",
-    "signOff": "נתראה בשבוע הבא 👋"
+    "signOff": "נתראה בשבוע הבא 👋",
+    "goldenGoalBy": "שער זהב: {names}",
+    "braceBy": "צמד: {names}"
+  },
+  "recap": {
+    "title": "סיכום {period}",
+    "totals": "{nights, plural, one {ערב אחד} other {# ערבים}} · {goals} שערים",
+    "bestWinPct": "אחוז ניצחונות הכי גבוה",
+    "mostNights": "הכי הרבה הופעות",
+    "nightsCount": "{count, plural, one {ערב אחד} other {# ערבים}}",
+    "monthlyRecap": "סיכום חודשי",
+    "yearlyRecap": "סיכום שנתי",
+    "bigLine": "{nights, plural, one {ערב אחד} other {# ערבים}} · {games} משחקים · {goals} שערים · {golden} שערי זהב",
+    "ggKing": "מלך שערי הזהב: {name} ({count})",
+    "bestNightLine": "הערב הכי גדול: {name} עם {count} שערים",
+    "kingLine": "מלך המגרש: {count} ברצף ({players})",
+    "duoLine": "השותפים המנצחים: {a} + {b} ({pct}%)",
+    "ironLine": "הגיעו לכל הערבים: {names}"
+  },
+  "fun": {
+    "games": "משחקים",
+    "goals": "שערים",
+    "perGame": "שערים למשחק",
+    "goldenGoals": "שערי זהב",
+    "shootouts": "פנדלים",
+    "cleanSheets": "שער נקי",
+    "awardsTitle": "פרסים ושיאים",
+    "goldenGoalKing": "מלך שערי הזהב",
+    "braces": "צמדים",
+    "bracesHint": "כבש את שני השערים במשחק",
+    "bestNight": "הערב הכי גדול",
+    "goalsN": "{count, plural, one {שער אחד} other {# שערים}}",
+    "kingOfHill": "מלך המגרש",
+    "kingOfHillLine": "{count} משחקים ברצף על המגרש · {date}",
+    "assistDuos": "צמד הבישול",
+    "teammates": "השותפים המנצחים",
+    "teammatesHint": "אחוז ניצחונות ביחד, מינימום {min} משחקים",
+    "ironMan": "איש הברזל",
+    "everyNight": "{count, plural, one {הגיע לכל הערבים} other {# הגיעו לכל הערבים}}",
+    "nightsInRow": "{count} ערבים ברצף"
   }
 }

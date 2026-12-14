@@ -6,6 +6,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database, Tables } from '@/types/database'
 import { findBibColor } from '@/lib/bib-colors'
+import { computeFunStats, loadFunData, type FunStats } from '@/lib/fun-stats'
 
 type Match  = Tables<'matches'>
 type Team   = Tables<'teams'>
@@ -116,15 +117,15 @@ export function statValue(s: PlayerStat, key: StatKey): number {
   }
 }
 
-// Sorted by the stat, ties share a rank. Within a tie, fewer games first
-// (did it quicker), then name. Players at zero are left out.
+// Sorted by the stat, ties share a rank. Players at zero are left out.
 export function rankPlayers(stats: PlayerStat[], key: StatKey): RankedPlayer[] {
   const rows = stats
     .map(stat => ({ stat, value: statValue(stat, key) }))
     .filter(r => r.value > 0)
     .sort((a, b) =>
       b.value - a.value ||
-      a.stat.gp - b.stat.gp ||
+      // Same win %: more games is the bigger achievement. Same count: fewer games.
+      (key === 'winPct' ? b.stat.gp - a.stat.gp : a.stat.gp - b.stat.gp) ||
       a.stat.full_name.localeCompare(b.stat.full_name))
 
   const out: RankedPlayer[] = []
@@ -136,6 +137,25 @@ export function rankPlayers(stats: PlayerStat[], key: StatKey): RankedPlayer[] {
   for (const r of out) r.tied = out.filter(o => o.rank === r.rank).length > 1
   return out
 }
+
+// Win % only counts for players who played a fair share of the games: at
+// least a third of what the busiest player played (and never under 3), so
+// someone who came once and won twice can't top it.
+export function minGamesForWinPct(stats: PlayerStat[]): number {
+  const most = Math.max(0, ...stats.map(s => s.gp))
+  return Math.max(3, Math.ceil(most / 3))
+}
+
+export function rankWinPct(stats: PlayerStat[]) {
+  const min = minGamesForWinPct(stats)
+  return {
+    min,
+    ranked:   rankPlayers(stats.filter(s => s.gp >= min), 'winPct'),
+    unranked: stats.filter(s => s.gp > 0 && s.gp < min),
+  }
+}
+
+export const pct = (v: number) => `${Math.round(v * 100)}%`
 
 // Top N by rank, keeping everyone tied at the cut-off (capped at max).
 export function topN(ranked: RankedPlayer[], n: number, max = n + 1): RankedPlayer[] {
@@ -192,12 +212,15 @@ export function nightFacts(teams: Team[], matches: Match[], league: Pick<League,
 
 // ── Loading ──────────────────────────────────────────────────────────────────
 
+export interface DateRange { from: Date; to: Date }
+
 export async function loadPlayerStats(
-  supabase: Client, leagueId: string, tournamentId: string | null,
+  supabase: Client, leagueId: string, tournamentId: string | null, range?: DateRange,
 ): Promise<PlayerStat[]> {
   const { data } = await supabase.rpc('league_player_stats', {
     p_league_id: leagueId,
     ...(tournamentId ? { p_tournament_id: tournamentId } : {}),
+    ...(range ? { p_from: range.from.toISOString(), p_to: range.to.toISOString() } : {}),
   })
   return (data ?? []) as PlayerStat[]
 }
@@ -209,6 +232,7 @@ export interface NightData {
   standings:  StandingRow[]
   players:    PlayerStat[]
   facts:      NightFacts
+  fun:        FunStats
 }
 
 export async function loadNight(
@@ -216,14 +240,16 @@ export async function loadNight(
   league: PointsConfig & Pick<League, 'id' | 'overtime_type'>,
   tournament: NightData['tournament'],
 ): Promise<NightData> {
-  const [{ data: teams }, { data: matches }, players] = await Promise.all([
+  const [{ data: teams }, { data: matches }, players, funData] = await Promise.all([
     supabase.from('teams').select('*').eq('tournament_id', tournament.id),
     supabase.from('matches').select('*').eq('tournament_id', tournament.id),
     loadPlayerStats(supabase, league.id, tournament.id),
+    loadFunData(supabase, league.id, { tournamentId: tournament.id }),
   ])
   const t = teams ?? [], m = matches ?? []
   return {
     tournament, teams: t, matches: m, players,
+    fun: computeFunStats(funData),
     standings: buildStandings(t, m, league),
     facts:     nightFacts(t, m, league),
   }
@@ -313,9 +339,56 @@ export function buildNightSummary(opts: {
     margin: f.biggestWin.margin,
   })}`)
   if (f.goldenGoals > 0) facts.push(`⚡ ${t('factGolden', { count: f.goldenGoals })}`)
+  const fun = night.fun
+  if (fun.goldenGoalKing.length > 0) facts.push(`⚡ ${t('goldenGoalBy', { names: fun.goldenGoalKing.map(r => r.name).join(', ') })}`)
+  if (fun.braces.length > 0) facts.push(`✌️ ${t('braceBy', { names: fun.braces.map(r => r.name).join(', ') })}`)
   if (facts.length > 0) lines.push('', ...facts)
 
   lines.push('', `📈 ${t('seasonTable')}: ${standingsUrl}`, t('signOff'))
+  return lines.join('\n')
+}
+
+// Monthly / yearly recap for WhatsApp.
+export function buildRecapSummary(opts: {
+  leagueName:   string
+  periodLabel:  string
+  nights:       number
+  players:      PlayerStat[]
+  fun:          FunStats | null
+  standingsUrl: string
+  t:            T   // 'recap' namespace
+  tSum:         T   // 'summary' namespace
+}): string {
+  const { leagueName, periodLabel, nights, players, standingsUrl, t, tSum } = opts
+  const goals = players.reduce((n, p) => n + p.goals, 0)
+  const lines: string[] = [
+    `📅 *${leagueName} · ${periodLabel}*`,
+    opts.fun
+      ? t('bigLine', { nights, games: opts.fun.games, goals: opts.fun.goals, golden: opts.fun.goldenGoals })
+      : t('totals', { nights, goals }),
+  ]
+  const wp = rankWinPct(players)
+  if (wp.ranked.length > 0) {
+    lines.push('', `👑 *${t('bestWinPct')}*`,
+      topN(wp.ranked, 3).map(r => `${MEDALS[r.rank - 1] ?? '▫️'} ${r.stat.full_name} ${pct(r.value)}`).join(' · '))
+  }
+  const scorers = rankPlayers(players, 'goals')
+  const assists = rankPlayers(players, 'assists')
+  const nightsRank = rankPlayers(players, 'nights')
+  if (scorers.length > 0) lines.push('', `⚽ *${tSum('topScorer')}*`, podium(scorers))
+  if (assists.length > 0) lines.push(`🎯 *${tSum('topAssister')}*`, podium(assists))
+  if (nights > 1 && nightsRank.length > 0) lines.push(`🗓️ *${t('mostNights')}*`, podium(nightsRank))
+  const f = opts.fun
+  if (f) {
+    const extra: string[] = []
+    if (f.goldenGoalKing[0]) extra.push(`⚡ ${t('ggKing', { name: f.goldenGoalKing[0].name, count: f.goldenGoalKing[0].count })}`)
+    if (f.bestNight[0]) extra.push(`🔥 ${t('bestNightLine', { name: f.bestNight[0].name, count: f.bestNight[0].goals })}`)
+    if (f.kingOfHill) extra.push(`👑 ${t('kingLine', { count: f.kingOfHill.count, players: f.kingOfHill.players.join(', ') })}`)
+    if (f.teammates[0]) extra.push(`💪 ${t('duoLine', { a: f.teammates[0].a, b: f.teammates[0].b, pct: Math.round(100 * f.teammates[0].w / f.teammates[0].gp) })}`)
+    if (f.ironMan.everyNight.length > 0) extra.push(`🦾 ${t('ironLine', { names: f.ironMan.everyNight.join(', ') })}`)
+    if (extra.length > 0) lines.push('', ...extra)
+  }
+  lines.push('', `📈 ${tSum('seasonTable')}: ${standingsUrl}`)
   return lines.join('\n')
 }
 
